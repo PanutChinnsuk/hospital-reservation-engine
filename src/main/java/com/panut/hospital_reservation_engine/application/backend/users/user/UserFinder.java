@@ -1,0 +1,29 @@
+package com.panut.hospital_reservation_engine.application.backend.users.user;
+
+import com.panut.hospital_reservation_engine.infrastructure.exception.NotFound;
+import com.panut.hospital_reservation_engine.infrastructure.model.User;
+import com.panut.hospital_reservation_engine.infrastructure.repository.UserRepository;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+@Component
+public class UserFinder {
+    private final UserRepository userRepository;
+
+    public UserFinder(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    public User findByUsername(final String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new NotFound("User not found by username."));
+    }
+
+
+    public User getForAuthority(final UUID userId) {
+        return userRepository.findByIdForAuthority(userId)
+                .orElseThrow(() -> new NotFound("User not found by userId."));
+    }
+}

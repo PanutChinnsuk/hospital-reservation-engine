@@ -1,0 +1,19 @@
+package com.panut.hospital_reservation_engine.application.backend.users.user.validator;
+
+import com.panut.hospital_reservation_engine.core.model.statuslist.user.UserStatusEnum;
+import com.panut.hospital_reservation_engine.infrastructure.exception.BusinessException;
+import com.panut.hospital_reservation_engine.infrastructure.exception.Forbidden;
+import com.panut.hospital_reservation_engine.infrastructure.model.User;
+import com.panut.hospital_reservation_engine.infrastructure.model.user.UserModel;
+import org.springframework.stereotype.Component;
+
+@Component
+public class UserValidator {
+
+
+    public void validateUserStatus(final UserModel user) {
+        if (user.getUserStatusEnum() != UserStatusEnum.ACTIVE) {
+            throw new BusinessException("User is not active.");
+        }
+    }
+}
