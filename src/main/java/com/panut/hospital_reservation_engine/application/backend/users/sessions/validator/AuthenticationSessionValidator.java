@@ -40,7 +40,8 @@ public class AuthenticationSessionValidator {
     private void validate(final VersionedAuthenticationSession session,
                         final @Nullable UUID userIdForValidation,
                         final @Nullable Long version,
-                          final @Nullable String clientAddress) {
+                          final @Nullable String clientAddress,
+                          final @Nullable String jwtIndividualKey) {
         log.info("Validate user session.");
 
         UUID currentUserId = userIdForValidation == null
@@ -78,7 +79,7 @@ public class AuthenticationSessionValidator {
 
 
             throw new Unauthorized("Unauthorized session.",
-                    BLACKLIST_JWT_ON_UNAUTHORIZED);
+                    BLACKLIST_JWT_ON_UNAUTHORIZED, jwtIndividualKey);
         }
 
 
@@ -121,27 +122,31 @@ public class AuthenticationSessionValidator {
 
 
     public void validateAuthenticationSession(final VersionedAuthenticationSession session) {
-        validate(session, null, null, null);
+        validate(session, null, null, null
+                , null);
 
     }
 
     public void validateAuthenticationSession(final VersionedAuthenticationSession session,
                                               final String clientAddress) {
-        validate(session, null, null, clientAddress);
+        validate(session, null, null, clientAddress,
+                null);
 
     }
 
 
     public void validateAuthenticationSession(final VersionedAuthenticationSession session,
                                               final long version) {
-        validate(session, null, version, null);
+        validate(session, null, version, null,
+                null);
 
     }
 
     public void validateAuthenticationSession(final VersionedAuthenticationSession session,
                                               final long version,
                                               final String clientAddress) {
-        validate(session, null, version, clientAddress);
+        validate(session, null, version, clientAddress,
+                null);
 
     }
 
@@ -149,7 +154,8 @@ public class AuthenticationSessionValidator {
                                               final UUID userIdForValidation,
                                               final long version,
                                               final String clientAddress) {
-        validate(session, userIdForValidation, version, clientAddress);
+        validate(session, userIdForValidation, version, clientAddress,
+                null);
 
     }
 
@@ -157,21 +163,26 @@ public class AuthenticationSessionValidator {
 
     public void validateAuthenticationSession(final VersionedAuthenticationSession session,
                                               final UserModel userForValidation) {
-        validate(session, userForValidation.getUserId(), null, null);
+        validate(session, userForValidation.getUserId(), null,
+                null,
+                null);
 
     }
 
     public void validateAuthenticationSession(final VersionedAuthenticationSession session,
                                               final UserModel userForValidation,
                                               final String clientAddress) {
-        validate(session, userForValidation.getUserId(), null, clientAddress);
+        validate(session, userForValidation.getUserId(), null,
+                clientAddress,
+                null);
 
     }
 
     public void validateAuthenticationSession(final VersionedAuthenticationSession session,
                                               final UserModel userForValidation,
                                               final long version) {
-        validate(session, userForValidation.getUserId(), version, null);
+        validate(session, userForValidation.getUserId(), version, null,
+                null);
 
     }
 
@@ -179,7 +190,20 @@ public class AuthenticationSessionValidator {
                                               final UserModel userForValidation,
                                               final long version,
                                               String clientAddress) {
-        validate(session, userForValidation.getUserId(), version, clientAddress);
+        validate(session, userForValidation.getUserId(), version,
+                clientAddress,
+                null);
+
+    }
+
+    public void validateAuthenticationSession(final VersionedAuthenticationSession session,
+                                              final UserModel userForValidation,
+                                              final long version,
+                                              String clientAddress,
+                                              String jwtIndividualKey) {
+        validate(session, userForValidation.getUserId(), version,
+                clientAddress,
+                jwtIndividualKey);
 
     }
 

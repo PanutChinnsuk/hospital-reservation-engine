@@ -4,6 +4,7 @@ import com.panut.hospital_reservation_engine.infrastructure.model.sharedmodel.Tw
 import com.panut.hospital_reservation_engine.infrastructure.model.version.EntityVersion;
 import com.panut.hospital_reservation_engine.infrastructure.model.sharedmodel.UserRefreshToken;
 import com.panut.hospital_reservation_engine.infrastructure.model.sharedmodel.UserSession;
+import com.panut.hospital_reservation_engine.infrastructure.property.SystemTimeProperty;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
 import jakarta.annotation.Nullable;
@@ -13,19 +14,24 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Date;
+import java.util.UUID;
 
 @Slf4j
 @Component
 public class JwtTokenBuilder {
     private final SecretKeyProvider secretKeyProvider;
+    private final SystemTimeProperty systemTimeProperty;
 
     public static final String USER_ID_CLAIM = "userId";
     public static final String VERSION_CLAIM = "version";
     public static final String TWO_FACTOR_TYPE_CLAIM = "twoFactorType";
+    public static final String JWT_INDIVIDUAL_KEY_CLAIM = "jwtIndividualKey";
 
 
-    public JwtTokenBuilder(SecretKeyProvider secretKeyProvider) {
+    public JwtTokenBuilder(SecretKeyProvider secretKeyProvider,
+                           SystemTimeProperty systemTimeProperty) {
         this.secretKeyProvider = secretKeyProvider;
+        this.systemTimeProperty = systemTimeProperty;
     }
 
 
@@ -42,9 +48,12 @@ public class JwtTokenBuilder {
                 .issuedAt(new Date())
                 .expiration(Date.from(
                         expiresAt.toInstant(
-                                ZoneOffset.UTC
+                                ZoneOffset.of(
+                                        systemTimeProperty.getSystemZoneOffset()
+                                )
                         )
-                ));
+                ))
+                .claim(JWT_INDIVIDUAL_KEY_CLAIM, UUID.randomUUID().toString());
     }
 
     private String authToken(final UserSession userSession,

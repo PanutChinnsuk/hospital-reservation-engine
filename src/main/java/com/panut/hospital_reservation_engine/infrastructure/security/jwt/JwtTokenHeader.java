@@ -62,4 +62,8 @@ public final class JwtTokenHeader {
         return getValid(r, twoFactorTokenHeader);
     }
 
+    public static String getTwoFactorSessionIdentifier(HttpServletRequest r) {
+        return getDefaultToken(r, twoFactorTokenHeader);
+    }
+
 }

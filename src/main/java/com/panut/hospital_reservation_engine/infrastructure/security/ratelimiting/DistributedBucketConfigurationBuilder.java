@@ -19,4 +19,24 @@ public class DistributedBucketConfigurationBuilder {
                 .addLimit(bucket4JConfig.getApi())
                 .build();
     }
+
+    public Supplier<BucketConfiguration> getAuthBucketConfiguration() {
+        return () ->  BucketConfiguration.builder()
+                .addLimit(bucket4JConfig.getAuth())
+                .build();
+    }
+
+    public Supplier<BucketConfiguration> getSessionRefreshBucketConfiguration() {
+        return () ->  BucketConfiguration.builder()
+                .addLimit(bucket4JConfig.getSessionRefresh())
+                .build();
+    }
+
+    public Supplier<BucketConfiguration> getTwoFactorBucketConfiguration() {
+        return () ->  BucketConfiguration.builder()
+                .addLimit(bucket4JConfig.getTwoFactor())
+                .build();
+    }
+
+
 }

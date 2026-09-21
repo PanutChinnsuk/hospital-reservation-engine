@@ -2,6 +2,7 @@ package com.panut.hospital_reservation_engine.infrastructure.security.intercepto
 
 import com.panut.hospital_reservation_engine.application.CurrentUser;
 import com.panut.hospital_reservation_engine.core.cache.RateLimitingKeyIdentifier;
+import com.panut.hospital_reservation_engine.infrastructure.security.interceptor.handler.RateLimitInterceptorHandler;
 import com.panut.hospital_reservation_engine.infrastructure.security.ratelimiting.BucketBuilder;
 import com.panut.hospital_reservation_engine.infrastructure.security.ratelimiting.DistributedBucketConfigurationBuilder;
 import com.panut.hospital_reservation_engine.infrastructure.security.ratelimiting.caffeine.CaffeineRateLimitingService;
@@ -22,19 +23,17 @@ import java.util.function.Supplier;
 @Component
 @Slf4j
 public class ApiRateLimitInterceptor implements HandlerInterceptor {
-    private final CaffeineRateLimitingService caffeineRateLimitingService;
+
     private final BucketBuilder bucketBuilder;
     private final DistributedBucketConfigurationBuilder distributedBucketConfigurationBuilder;
-    private final DistributedRateLimitingService distributedRateLimitingService;
+    private final RateLimitInterceptorHandler rateLimitInterceptorHandler;
 
-    public ApiRateLimitInterceptor(CaffeineRateLimitingService caffeineRateLimitingService,
-                                   BucketBuilder bucketBuilder,
+    public ApiRateLimitInterceptor(BucketBuilder bucketBuilder,
                                    DistributedBucketConfigurationBuilder distributedBucketConfigurationBuilder,
-                                   DistributedRateLimitingService distributedRateLimitingService) {
-        this.caffeineRateLimitingService = caffeineRateLimitingService;
+                                   RateLimitInterceptorHandler rateLimitInterceptorHandler) {
         this.bucketBuilder = bucketBuilder;
         this.distributedBucketConfigurationBuilder = distributedBucketConfigurationBuilder;
-        this.distributedRateLimitingService = distributedRateLimitingService;
+        this.rateLimitInterceptorHandler = rateLimitInterceptorHandler;
     }
 
     private final RateLimitingKeyIdentifier identifier = RateLimitingKeyIdentifier.API;
@@ -46,26 +45,10 @@ public class ApiRateLimitInterceptor implements HandlerInterceptor {
                              HttpServletResponse response,
                              Object handler) throws Exception {
         UUID userId = CurrentUser.getCurrentUser().getUserId();
-        boolean success = distributedRateLimitingService.rateLimit(userId,
-                identifier,
+
+
+        return rateLimitInterceptorHandler.handle(userId, identifier,
+                bucketBuilder.apiBucket(),
                 distributedBucketConfigurationBuilder.getApiBucketConfiguration());
-
-
-        
-        if (success) {
-            log.info("Successfully rate limit via distributed service.");
-            return success;
-        }
-        log.info("Failed to rate limit via distributed service," +
-                " fall back to in server memory rate limiting.");
-
-        Bucket blueprint = bucketBuilder.apiBucket();
-
-        caffeineRateLimitingService.rateLimit(userId,
-                identifier,
-                blueprint);
-
-
-        return true;
     }
 }

@@ -51,8 +51,15 @@ public class JwtClaims {
 
     }
 
-    public static long getVersion(final Claims claims) {
-        return Long.parseLong(claims.get(JwtTokenBuilder.VERSION_CLAIM).toString());
+    public static long getVersion(final Claims validatedClaims) {
+        return Long.parseLong(validatedClaims
+                .get(JwtTokenBuilder.VERSION_CLAIM).toString());
+    }
+
+    public static String getIndividualKey(final Claims validatedClaims) {
+        return validatedClaims.get(
+                JwtTokenBuilder.JWT_INDIVIDUAL_KEY_CLAIM).toString();
+
     }
 
 }
