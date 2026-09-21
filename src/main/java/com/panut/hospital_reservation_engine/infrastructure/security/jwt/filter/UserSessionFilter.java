@@ -2,6 +2,7 @@ package com.panut.hospital_reservation_engine.infrastructure.security.jwt.filter
 
 import com.panut.hospital_reservation_engine.infrastructure.exception.Unauthorized;
 import com.panut.hospital_reservation_engine.infrastructure.model.user.UserModel;
+import com.panut.hospital_reservation_engine.infrastructure.security.filter.FilterResponse;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.blacklist.JwtTokenBlacklist;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.claims.JwtClaims;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.JwtTokenHeader;
@@ -44,15 +45,6 @@ public class UserSessionFilter extends OncePerRequestFilter {
                 user.getSimpleGrantedAuthorities());
     }
 
-    private void writeResponse(HttpServletResponse response,
-                               String msg) throws IOException {
-        response
-                .getWriter()
-                .write("{\"error\":" + "\"" + msg + "\"}");
-
-        response.setContentType("application/json");
-        response.setStatus(HttpStatus.UNAUTHORIZED.value());
-    }
 
 
 
@@ -68,10 +60,12 @@ public class UserSessionFilter extends OncePerRequestFilter {
         }
 
         try {
-            jwtTokenBlacklist.checkBlacklist(token);
             Claims validated = jwtClaims.getValidatedToken(token);
+            String individualKey = JwtClaims.getIndividualKey(validated);
+            jwtTokenBlacklist.checkBlacklist(individualKey);
 
-            UserModel userModel = userSessionFilterCacheHandler.handle(validated, request);
+            UserModel userModel = userSessionFilterCacheHandler
+                    .handle(validated, request, individualKey);
 
             if (SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetailsPrincipal principal = toPrincipal(userModel);
@@ -89,25 +83,24 @@ public class UserSessionFilter extends OncePerRequestFilter {
         }catch (JwtException e) {
             logger.error(e.getLocalizedMessage());
 
-            writeResponse(response,e.getMessage());
+            FilterResponse.writeResponse(response,e.getMessage());
 
 
             return;
         }catch (Unauthorized e) {
             if (e.isInvalidToken()) {
-                jwtTokenBlacklist.blacklist(token);
-
+                jwtTokenBlacklist.blacklist(e.getJwtIndividualKey());
             }
 
             logger.error(e.getLocalizedMessage());
-            writeResponse(response,e.getMessage());
+            FilterResponse.writeResponse(response,e.getMessage());
 
 
             return;
         }catch (Exception e) {
             logger.error(e.getLocalizedMessage());
 
-            writeResponse(response,e.getMessage());
+            FilterResponse.writeResponse(response,e.getMessage());
 
 
             return;

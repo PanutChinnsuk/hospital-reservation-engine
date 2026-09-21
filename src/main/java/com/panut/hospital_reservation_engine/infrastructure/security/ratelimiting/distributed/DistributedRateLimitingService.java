@@ -55,7 +55,7 @@ public class DistributedRateLimitingService {
     @ReturnBooleanWhenRedisIsDown(false)
     public boolean rateLimit(String any,
                           RateLimitingKeyIdentifier identifier,
-                          BucketConfiguration blueprintBucketConfiguration) {
+                             Supplier<BucketConfiguration> blueprintBucketConfiguration) {
 
         try {
             BucketTryConsume.consume(distributedProxyManager,

@@ -8,6 +8,7 @@ import com.panut.hospital_reservation_engine.api.response.DataResult;
 import com.panut.hospital_reservation_engine.api.response.ResponseEntityBuilder;
 import com.panut.hospital_reservation_engine.application.backend.authentication.service.AuthServ;
 import com.panut.hospital_reservation_engine.application.http.ServletRequestClientAddress;
+import com.panut.hospital_reservation_engine.infrastructure.security.interceptor.AuthRateLimitInterceptor;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.JwtTokenHeader;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -29,6 +30,8 @@ public class AuthController {
     public ResponseEntity<DataResult<Map<String,String>>> ass(
             @RequestBody @Valid AuthenticationData data,
             HttpServletRequest request) {
+        request.setAttribute(AuthRateLimitInterceptor
+                .LOGIN_USERNAME_KEY_ATTRIBUTE, data.getUsername());
 
         return ResponseEntityBuilder.ok(
                 authServ.doSOMETHING(data, ServletRequestClientAddress.getRaw(request))

@@ -49,13 +49,12 @@ public class UserSessionFilterCacheHandler {
 
     @Transactional
     public UserModel handle(Claims validated,
-                             HttpServletRequest request) {
+                             HttpServletRequest request,
+                            String individualKey) {
 
         UUID sessionId = JwtClaims.getTokenId(validated);
         UUID userId = JwtClaims.getUUID(validated, JwtTokenBuilder.USER_ID_CLAIM);
-
         long version = JwtClaims.getVersion(validated);
-
         String clientAddress = ServletRequestClientAddress.getRaw(request);
 
 
@@ -85,7 +84,7 @@ public class UserSessionFilterCacheHandler {
 
         authenticationSessionValidator
                 .validateAuthenticationSession(versionedAuthenticationSession,
-                        userModel, version, clientAddress);
+                        userModel, version, clientAddress, individualKey);
 
 
         if (userModel instanceof User u)
