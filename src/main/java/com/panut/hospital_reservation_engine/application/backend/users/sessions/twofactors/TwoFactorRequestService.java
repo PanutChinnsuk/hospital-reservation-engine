@@ -1,10 +1,12 @@
 package com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors;
 
+import com.panut.hospital_reservation_engine.application.SpringTransactionSynchronization;
 import com.panut.hospital_reservation_engine.application.backend.mail.MailSenderService;
 import com.panut.hospital_reservation_engine.application.backend.mail.body.MailData;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.code.TwoFactorCodeGenerator;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.code.service.TwoFactorCodeCreateService;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.session.service.TwoFactorSessionCreateService;
+import com.panut.hospital_reservation_engine.application.encoder.EncoderService;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
 import com.panut.hospital_reservation_engine.infrastructure.model.TwoFactorCode;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
@@ -26,18 +28,21 @@ public class TwoFactorRequestService {
     private final TwoFactorSessionCreateService twoFactorSessionCreateService;
     private final JwtTokenBuilder jwtTokenBuilder;
     private final MailSenderService mailSenderService;
+    private final EncoderService encoderService;
 
 
     public TwoFactorRequestService(TwoFactorCodeGenerator twoFactorCodeGenerator,
                                    TwoFactorCodeCreateService twoFactorCodeCreateService,
                                    TwoFactorSessionCreateService twoFactorSessionCreateService,
                                    JwtTokenBuilder jwtTokenBuilder,
-                                   MailSenderService mailSenderService) {
+                                   MailSenderService mailSenderService,
+                                   EncoderService encoderService) {
         this.twoFactorCodeGenerator = twoFactorCodeGenerator;
         this.twoFactorCodeCreateService = twoFactorCodeCreateService;
         this.twoFactorSessionCreateService = twoFactorSessionCreateService;
         this.jwtTokenBuilder = jwtTokenBuilder;
         this.mailSenderService = mailSenderService;
+        this.encoderService = encoderService;
     }
 
     private void sendEmail(final User user,
@@ -49,7 +54,10 @@ public class TwoFactorRequestService {
                 .message(message)
                 .build();
 
-        mailSenderService.send(mailData);
+        SpringTransactionSynchronization.runAfterTransaction(
+                () -> mailSenderService.send(mailData)
+        );
+
     }
 
     private String toMessage(final MessageType messageType,
@@ -65,10 +73,11 @@ public class TwoFactorRequestService {
     public Map<String, String> requestTwoFactorSession(final User user,
                                                        final String clientAddress,
                                                        final TwoFactorTypeEnum twoFactorTypeEnum) {
-        String code = twoFactorCodeGenerator.getHashedRandomCode();
+        String code = twoFactorCodeGenerator.getRandomCode();
+        String hashed = encoderService.toHashed(code);
 
         TwoFactorCode twoFactorCode = twoFactorCodeCreateService
-                .createCode(twoFactorCodeGenerator.getRandomCode(),
+                .createCode(hashed,
                         twoFactorTypeEnum);
 
         TwoFactorSession twoFactorSession = twoFactorSessionCreateService
@@ -77,7 +86,7 @@ public class TwoFactorRequestService {
         String jwt = jwtTokenBuilder.generateTwoFactorToken(twoFactorSession);
         sendEmail(user, twoFactorTypeEnum, toMessage(MessageType.LOGIN_2FA, code));
 
-        return Map.of("twoFactorSessionToken", jwt);
+        return Map.of("twoFactorToken", jwt);
 
     }
 }
