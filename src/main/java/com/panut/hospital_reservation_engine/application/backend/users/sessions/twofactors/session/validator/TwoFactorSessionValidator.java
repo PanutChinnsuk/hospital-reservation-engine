@@ -1,5 +1,6 @@
 package com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.session.validator;
 
+import com.panut.hospital_reservation_engine.application.encoder.EncoderService;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
 import com.panut.hospital_reservation_engine.infrastructure.exception.BusinessException;
 import com.panut.hospital_reservation_engine.infrastructure.exception.InvalidCredential;
@@ -8,6 +9,11 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class TwoFactorSessionValidator {
+    private final EncoderService encoderService;
+
+    public TwoFactorSessionValidator(EncoderService encoderService) {
+        this.encoderService = encoderService;
+    }
 
 
     public void validateSameType(TwoFactorTypeEnum fromIdentifier,
@@ -20,7 +26,8 @@ public class TwoFactorSessionValidator {
 
     public void validateCode(String fromUser,
                              TwoFactorSession twoFactorSession) {
-        if (!twoFactorSession.getTwoFactorCode().getCode().equals(fromUser)) {
+        String hashed = twoFactorSession.getTwoFactorCode().getCode();
+        if (!encoderService.isRawEqualHashed(fromUser, hashed)) {
             throw new InvalidCredential("Incorrect two factor code.");
         }
     }

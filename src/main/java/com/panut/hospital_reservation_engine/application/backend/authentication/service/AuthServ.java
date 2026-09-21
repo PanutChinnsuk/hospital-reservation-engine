@@ -1,12 +1,14 @@
 package com.panut.hospital_reservation_engine.application.backend.authentication.service;
 
 import com.panut.hospital_reservation_engine.api.data.authentication.AuthenticationData;
+import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorData;
 import com.panut.hospital_reservation_engine.api.data.users.sessions.usersession.UserAllSessionsRevokeData;
 import com.panut.hospital_reservation_engine.api.data.users.sessions.usersession.UserSessionRevokeData;
 import com.panut.hospital_reservation_engine.api.response.DataResult;
 import com.panut.hospital_reservation_engine.application.backend.authentication.impl.AuthenticatedSessionRefreshServiceImpl;
 import com.panut.hospital_reservation_engine.application.backend.authentication.impl.AuthenticationServiceImpl;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.usersession.impl.UserSessionRevokeServiceImpl;
+import com.panut.hospital_reservation_engine.infrastructure.exception.Forbidden;
 import com.panut.hospital_reservation_engine.infrastructure.exception.InvalidCredential;
 import com.panut.hospital_reservation_engine.infrastructure.exception.NotFound;
 import org.springframework.stereotype.Service;
@@ -30,10 +32,11 @@ public class AuthServ {
     public DataResult doSOMETHING(final AuthenticationData data,
                                   final String clientAddress) {
 
+
         try {
             return new DataResult(authenticationService.authenticate(data,
                     clientAddress),
-                    "Successfully authenticated.");
+                    "Successfully authenticated username and password.");
         }catch (NotFound | InvalidCredential e) {
 
             return DataResult.defaultValue("Incorrect username or password");
@@ -61,5 +64,15 @@ public class AuthServ {
         userSessionRevokeService.revokeSession(data.getSessionId());
 
         return DataResult.defaultValue("why");
+    }
+
+    public DataResult verify2FA(TwoFactorData twoFactorData,
+                                String clientAddress,
+                                String twoFactorToken) {
+
+
+        return new DataResult(authenticationService.verifyLogin2FA(twoFactorToken,
+                clientAddress, twoFactorData.getCode()),
+                "Successfully verify login via 2fa.");
     }
 }
