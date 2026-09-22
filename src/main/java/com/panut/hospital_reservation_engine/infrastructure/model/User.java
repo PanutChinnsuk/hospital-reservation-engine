@@ -14,9 +14,7 @@ import org.hibernate.validator.constraints.Length;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Entity
 @Table(name = "users")
@@ -107,4 +105,12 @@ public class User implements UserModel {
 
 
 
+    public void toTestUser(UUID randomUUID) {
+        if (this.userId != null || this.userRoles != null) {
+            throw new IllegalStateException("Cannot use commited user from db in testing" +
+                    " session.");
+        }
+        this.userId = randomUUID;
+        this.userRoles = Collections.emptySet();
+    }
 }

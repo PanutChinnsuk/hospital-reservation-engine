@@ -51,9 +51,9 @@ public class CaffeineRateLimitingCacheService {
         return rateLimitCache.getIfPresent(key);
     }
 
-    public Bucket get(String clientAddress,
+    public Bucket get(String any,
                       RateLimitingKeyIdentifier identifier) {
-        String key = rateLimitingCacheKeyPrefixes.toKey(clientAddress,
+        String key = rateLimitingCacheKeyPrefixes.toKey(any,
                 identifier);
 
 

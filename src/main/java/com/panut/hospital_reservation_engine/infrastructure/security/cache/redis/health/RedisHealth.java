@@ -38,7 +38,7 @@ public class RedisHealth {
         return true;
     }
 
-    @Scheduled(fixedDelay = 60L * 60L * 2)
+    @Scheduled(fixedDelay = 1000L * 60L * 2L)
     protected void check() {
         try {
             healthTemplate.opsForValue()
