@@ -1,4 +1,4 @@
-package com.panut.hospital_reservation_engine.integration.manualtesting.ratelimit;
+package com.panut.hospital_reservation_engine.integration.manualtesting.ratelimit.success;
 
 import com.panut.hospital_reservation_engine.core.cache.RateLimitingKeyIdentifier;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.health.RedisHealthStatus;
