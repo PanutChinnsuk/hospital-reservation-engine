@@ -1,21 +1,23 @@
-package com.panut.hospital_reservation_engine.integration.manualtesting.cache;
+package com.panut.hospital_reservation_engine.integration.manualtesting.cache.success;
 
-import com.panut.hospital_reservation_engine.infrastructure.exception.Forbidden;
-import com.panut.hospital_reservation_engine.infrastructure.model.User;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.health.RedisHealthStatus;
-import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.modelcache.CachedUser;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.service.RedisJwtBlacklistCachingService;
-import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.service.RedisUserAuthorityCachingService;
+import com.panut.hospital_reservation_engine.infrastructure.security.jwt.blacklist.JwtTokenBlacklist;
 import com.panut.hospital_reservation_engine.integration.IntegrationDevTest;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 
 
 
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Disabled("Required established connection on local pc to any redis server.")
 public class RedisJwtBlacklistSuccessTest implements IntegrationDevTest {
     @Autowired
     private RedisJwtBlacklistCachingService redisJwtBlacklistCachingService;
+
+    @Autowired
+    private JwtTokenBlacklist jwtTokenBlacklist;
+
 
 
     public static void assertRedisStatusUp() {
@@ -39,6 +41,8 @@ public class RedisJwtBlacklistSuccessTest implements IntegrationDevTest {
 
 
     }
+
+
 
 
 

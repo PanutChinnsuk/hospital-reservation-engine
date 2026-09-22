@@ -1,20 +1,13 @@
-package com.panut.hospital_reservation_engine.integration.manualtesting.cache;
+package com.panut.hospital_reservation_engine.integration.manualtesting.cache.success;
 
-import com.panut.hospital_reservation_engine.core.model.statuslist.user.UserStatusEnum;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.health.RedisHealthStatus;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.modelcache.CachedUser;
-import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.modelcache.CachedUserSession;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.service.RedisUserAuthorityCachingService;
-import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.service.RedisUserSessionCachingService;
 import com.panut.hospital_reservation_engine.integration.IntegrationDevTest;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 

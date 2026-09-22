@@ -44,18 +44,18 @@ public class JwtTokenBlacklist {
 
         String key = toKey(jwtIndividualKey);
         boolean fromRedis = false;
-        boolean fromCaffeine = false;
+        boolean fromCaffeine = jwtBlacklistCache.getIfPresent(key) != null;
 
         try {
             fromRedis = redisJwtBlacklistCachingService.get(key) != null;
         }catch (Exception e) {
-            fromCaffeine = jwtBlacklistCache.getIfPresent(key) != null;
+            log.info("Failed to check blacklist jwt via redis.");
         }
 
         boolean isBlacklisted = fromCaffeine || fromRedis;
         log.info("Check if jwt is blacklisted. is blacklisted: " + isBlacklisted);
 
-        if (isBlacklisted)  throw new Unauthorized("Blacklisted session.");
+        if (isBlacklisted) throw new Unauthorized("Blacklisted session.");
     }
 
 
@@ -72,6 +72,6 @@ public class JwtTokenBlacklist {
             log.info("Failed to blacklist jwt via redis.");
         }
         jwtBlacklistCache.put(key, "blacklist");
-        log.info("Successfully blacklisted jwt via caffeine cache. Key ");
+        log.info("Successfully blacklisted jwt via caffeine cache.");
     }
 }
