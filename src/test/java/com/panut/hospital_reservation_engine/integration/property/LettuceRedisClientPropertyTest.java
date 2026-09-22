@@ -1,4 +1,4 @@
-package com.panut.hospital_reservation_engine.integration.propertytest;
+package com.panut.hospital_reservation_engine.integration.property;
 
 import com.panut.hospital_reservation_engine.integration.IntegrationDevTest;
 import com.panut.hospital_reservation_engine.asserts.AboveZero;
