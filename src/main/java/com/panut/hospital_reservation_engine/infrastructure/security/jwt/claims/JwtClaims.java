@@ -62,4 +62,10 @@ public class JwtClaims {
 
     }
 
+    public static UUID getIndividualKeyAsUUID(final Claims validatedClaims) {
+        return UUID.fromString(validatedClaims.get(
+                JwtTokenBuilder.JWT_INDIVIDUAL_KEY_CLAIM).toString());
+
+    }
+
 }

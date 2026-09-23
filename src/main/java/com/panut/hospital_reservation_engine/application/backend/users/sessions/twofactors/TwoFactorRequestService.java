@@ -6,20 +6,23 @@ import com.panut.hospital_reservation_engine.application.backend.mail.body.MailD
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.code.TwoFactorCodeGenerator;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.code.service.TwoFactorCodeCreateService;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.session.service.TwoFactorSessionCreateService;
+import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.validator.TwoFactorRequestValidator;
+import com.panut.hospital_reservation_engine.application.backend.users.user.query.UserFinder;
 import com.panut.hospital_reservation_engine.application.encoder.EncoderService;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
+import com.panut.hospital_reservation_engine.infrastructure.annotation.clarity.OverloadHelper;
 import com.panut.hospital_reservation_engine.infrastructure.model.TwoFactorCode;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
 import com.panut.hospital_reservation_engine.infrastructure.model.sharedmodel.TwoFactorSession;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.JwtTokenBuilder;
+import com.panut.hospital_reservation_engine.infrastructure.security.jwt.claims.JwtClaims;
+import io.jsonwebtoken.Claims;
+import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
+import java.util.UUID;
 
-enum MessageType {
-    LOGIN_2FA,
-    PASSWORD_CHANGE
-}
 
 @Service
 public class TwoFactorRequestService {
@@ -29,6 +32,9 @@ public class TwoFactorRequestService {
     private final JwtTokenBuilder jwtTokenBuilder;
     private final MailSenderService mailSenderService;
     private final EncoderService encoderService;
+    private final TwoFactorRequestValidator twoFactorRequestValidator;
+    private final UserFinder userFinder;
+    private final JwtClaims jwtClaims;
 
 
     public TwoFactorRequestService(TwoFactorCodeGenerator twoFactorCodeGenerator,
@@ -36,20 +42,28 @@ public class TwoFactorRequestService {
                                    TwoFactorSessionCreateService twoFactorSessionCreateService,
                                    JwtTokenBuilder jwtTokenBuilder,
                                    MailSenderService mailSenderService,
-                                   EncoderService encoderService) {
+                                   EncoderService encoderService,
+                                   TwoFactorRequestValidator twoFactorRequestValidator,
+                                   UserFinder userFinder,
+                                   JwtClaims jwtClaims) {
         this.twoFactorCodeGenerator = twoFactorCodeGenerator;
         this.twoFactorCodeCreateService = twoFactorCodeCreateService;
         this.twoFactorSessionCreateService = twoFactorSessionCreateService;
         this.jwtTokenBuilder = jwtTokenBuilder;
         this.mailSenderService = mailSenderService;
         this.encoderService = encoderService;
+        this.twoFactorRequestValidator = twoFactorRequestValidator;
+        this.userFinder = userFinder;
+        this.jwtClaims = jwtClaims;
     }
 
     private void sendEmail(final User user,
                            final TwoFactorTypeEnum twoFactorTypeEnum,
                            final String message) {
+        String email = user.getUserEmail().getEmail();
+
         MailData mailData = MailData.builder()
-                .email(user.getEmail())
+                .email(email)
                 .twoFactorTypeEnum(twoFactorTypeEnum)
                 .message(message)
                 .build();
@@ -60,33 +74,73 @@ public class TwoFactorRequestService {
 
     }
 
-    private String toMessage(final MessageType messageType,
+    private String toMessage(final TwoFactorTypeEnum twoFactorTypeEnum,
                            final String code) {
-        String msg = switch (messageType) {
-            case LOGIN_2FA -> "YOUR LOGIN 2-STEP VERIFICATION PASSWORD: ";
-            case PASSWORD_CHANGE -> "YOUR PASSWORD CHANGE 2-STEP VERIFICATION PASSWORD: ";
+        String msg = switch (twoFactorTypeEnum) {
+            case LOGIN_2FA -> "YOUR LOGIN 2-STEP VERIFICATION CODE: ";
+            case PASSWORD_CHANGE -> "YOUR PASSWORD CHANGE 2-STEP VERIFICATION CODE: ";
+            case EMAIL_VERIFICATION -> "YOUR EMAIL VERIFICATION CODE: ";
         };
 
         return msg + code;
     }
 
-    public Map<String, String> requestTwoFactorSession(final User user,
-                                                       final String clientAddress,
-                                                       final TwoFactorTypeEnum twoFactorTypeEnum) {
+    @OverloadHelper
+    private Map<String, String> request(final User user,
+                                        final String clientAddress,
+                                        final TwoFactorTypeEnum twoFactorTypeEnum,
+                                        @Nullable final UUID userSessionJwtIndividualKey) {
+        UUID usedJwtIndividualKey = userSessionJwtIndividualKey == null
+                ? UUID.randomUUID()
+                : userSessionJwtIndividualKey;
+
         String code = twoFactorCodeGenerator.getRandomCode();
         String hashed = encoderService.toHashed(code);
+
+        System.out.println(code);
 
         TwoFactorCode twoFactorCode = twoFactorCodeCreateService
                 .createCode(hashed,
                         twoFactorTypeEnum);
 
         TwoFactorSession twoFactorSession = twoFactorSessionCreateService
-                .createSession(twoFactorCode, user, clientAddress);
+                .createSession(twoFactorCode, user, clientAddress,
+                        userSessionJwtIndividualKey);
 
         String jwt = jwtTokenBuilder.generateTwoFactorToken(twoFactorSession);
-        sendEmail(user, twoFactorTypeEnum, toMessage(MessageType.LOGIN_2FA, code));
+        sendEmail(user, twoFactorTypeEnum, toMessage(twoFactorTypeEnum, code));
 
         return Map.of("twoFactorToken", jwt);
 
+    }
+
+    public Map<String, String> requestTwoFactorSession(final User user,
+                                                       final String clientAddress,
+                                                       final TwoFactorTypeEnum twoFactorTypeEnum) {
+        return request(user, clientAddress, twoFactorTypeEnum, null);
+
+    }
+
+    public Map<String, String> requestTwoFactorSession(final User user,
+                                                       final String clientAddress,
+                                                       final TwoFactorTypeEnum twoFactorTypeEnum,
+                                                       final UUID userSessionJwtIndividualKey) {
+        return request(user, clientAddress, twoFactorTypeEnum, userSessionJwtIndividualKey);
+
+    }
+
+
+
+    public Map<String,String> requestConfirmVerification(final UUID userId,
+                                                         final String clientAddress,
+                                                         final TwoFactorTypeEnum fromRequest,
+                                                         final String userAccessToken) {
+        twoFactorRequestValidator.validateIsConfirmVerificationType(fromRequest);
+        User user = userFinder.findForTwoFactorRequest(userId);
+
+        Claims validated = jwtClaims.getValidatedToken(userAccessToken);
+        UUID userSessionJwtIndividualKey = JwtClaims.getIndividualKeyAsUUID(validated);
+
+        return requestTwoFactorSession(user, clientAddress, fromRequest, userSessionJwtIndividualKey);
     }
 }

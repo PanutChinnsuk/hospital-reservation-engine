@@ -2,11 +2,14 @@ package com.panut.hospital_reservation_engine.application;
 
 import com.panut.hospital_reservation_engine.infrastructure.exception.Unauthorized;
 import com.panut.hospital_reservation_engine.infrastructure.security.userdetails.UserDetailsPrincipal;
+import jakarta.annotation.Nullable;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+
+import java.util.UUID;
 
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -37,5 +40,11 @@ public final class CurrentUser {
         Authentication authentication = holder.getAuthentication();
 
         return notAuthenticated(authentication);
+    }
+
+    public static UUID getCurrentUserId(@Nullable UUID userId) {
+        return userId == null
+                ? getCurrentUser().getUserId()
+                : userId;
     }
 }

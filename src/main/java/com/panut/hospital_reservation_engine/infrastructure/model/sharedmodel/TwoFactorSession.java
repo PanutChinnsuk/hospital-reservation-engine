@@ -6,6 +6,7 @@ import com.panut.hospital_reservation_engine.infrastructure.model.TwoFactorCode;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
 import com.panut.hospital_reservation_engine.infrastructure.model.version.EntityVersion;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.modelcache.CachedUserSession;
+import io.jsonwebtoken.Claims;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -35,6 +36,10 @@ public class TwoFactorSession implements VersionedAuthenticationSession{
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private User user;
+
+    @NotNull
+    @Column(name = "jwt_individual_key", updatable = false, columnDefinition = "BINARY(16)")
+    private UUID userSessionJwtIndividualKey;
 
     @NotNull
     @OneToOne(fetch = FetchType.LAZY, optional = false)
@@ -67,11 +72,13 @@ public class TwoFactorSession implements VersionedAuthenticationSession{
     public TwoFactorSession(User user,
                             LocalDateTime expiresAt,
                             String clientAddress,
-                            TwoFactorCode twoFactorCode) {
+                            TwoFactorCode twoFactorCode,
+                            UUID userSessionJwtIndividualKey) {
         this.user = user;
         this.expiresAt = expiresAt;
         this.clientAddress = clientAddress;
         this.twoFactorCode = twoFactorCode;
+        this.userSessionJwtIndividualKey = userSessionJwtIndividualKey;
     }
 
 
@@ -96,5 +103,17 @@ public class TwoFactorSession implements VersionedAuthenticationSession{
         this.revoked = true;
     }
 
+    @Transient
+    private Claims parsedToken;
 
+    public void setParsedToken(Claims parsedToken) {
+        this.parsedToken = parsedToken;
+    }
+
+    public Claims getParsedToken() {
+        if (parsedToken == null) {
+            throw new IllegalStateException("Parsed token is not set.");
+        }
+        return parsedToken;
+    }
 }

@@ -44,9 +44,7 @@ public class AuthenticationSessionValidator {
                           final @Nullable String jwtIndividualKey) {
         log.info("Validate user session.");
 
-        UUID currentUserId = userIdForValidation == null
-                ? CurrentUser.getCurrentUser().getUserId()
-                : userIdForValidation;
+        UUID currentUserId = CurrentUser.getCurrentUserId(userIdForValidation);
 
 
         String currentClientAddress = clientAddress == null

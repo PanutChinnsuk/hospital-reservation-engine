@@ -22,12 +22,16 @@ public class TwoFactorCodeCreateService {
 
     public TwoFactorCode createCode(final String code,
                                     final TwoFactorTypeEnum twoFactorTypeEnum) {
-        log.info("Create two factor code.");
-        return twoFactorCodeEntityManager.save(
+
+        TwoFactorCode twoFactorCode = twoFactorCodeEntityManager.save(
                 TwoFactorCode.builder()
                         .code(code)
                         .twoFactorTypeEnum(twoFactorTypeEnum)
                         .build()
         );
+
+        log.info("Created two factor code.");
+
+        return twoFactorCode;
     }
 }

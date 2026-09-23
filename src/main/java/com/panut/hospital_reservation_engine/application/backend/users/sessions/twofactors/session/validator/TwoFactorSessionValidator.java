@@ -7,6 +7,9 @@ import com.panut.hospital_reservation_engine.infrastructure.exception.InvalidCre
 import com.panut.hospital_reservation_engine.infrastructure.model.sharedmodel.TwoFactorSession;
 import org.springframework.stereotype.Component;
 
+import java.util.EnumSet;
+import java.util.UUID;
+
 @Component
 public class TwoFactorSessionValidator {
     private final EncoderService encoderService;
@@ -15,12 +18,35 @@ public class TwoFactorSessionValidator {
         this.encoderService = encoderService;
     }
 
+    private final EnumSet<TwoFactorTypeEnum> skipUserSessionJwtIndividualKeyCheck
+            = EnumSet.of(TwoFactorTypeEnum.LOGIN_2FA);
+
 
     public void validateSameType(TwoFactorTypeEnum fromIdentifier,
-                                 TwoFactorSession twoFactorSession) {
-        if (!twoFactorSession.getTwoFactorCode()
-                .getTwoFactorTypeEnum().equals(fromIdentifier)) {
+                                 TwoFactorSession twoFactorSession,
+                                 TwoFactorTypeEnum requiredTwoFactorType) {
+        TwoFactorTypeEnum fromServer = twoFactorSession.getTwoFactorCode()
+                .getTwoFactorTypeEnum();
+
+        boolean serverAndIdentifierNotMatched = !fromServer.equals(fromIdentifier);
+        boolean serverAndRequiredNotMatched = !fromServer.equals(requiredTwoFactorType);
+
+        if (serverAndIdentifierNotMatched || serverAndRequiredNotMatched) {
             throw new BusinessException("Mismatched two factor type.");
+        }
+    }
+
+    public void validateBelongToUserSession(TwoFactorSession twoFactorSession,
+                                            UUID userSessionJwtIndividualKey) {
+        TwoFactorTypeEnum fromServer = twoFactorSession.getTwoFactorCode()
+                .getTwoFactorTypeEnum();
+
+        if (skipUserSessionJwtIndividualKeyCheck.contains(fromServer)) return;
+
+        if (!twoFactorSession.getUserSessionJwtIndividualKey()
+                .equals(userSessionJwtIndividualKey)) {
+            throw new BusinessException("Two factor session does not belong to current " +
+                    "user session.");
         }
     }
 

@@ -1,10 +1,10 @@
-package com.panut.hospital_reservation_engine.application.backend.users.user;
+package com.panut.hospital_reservation_engine.application.backend.users.user.query;
 
 import com.panut.hospital_reservation_engine.infrastructure.exception.NotFound;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
+import com.panut.hospital_reservation_engine.infrastructure.model.UserEmail;
 import com.panut.hospital_reservation_engine.infrastructure.repository.UserRepository;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -24,6 +24,15 @@ public class UserFinder {
 
     public User getForAuthority(final UUID userId) {
         return userRepository.findByIdForAuthority(userId)
-                .orElseThrow(() -> new NotFound("User not found by userId."));
+                .orElseThrow(() -> new NotFound("User not found by id for authority."));
     }
+
+
+    public User findForTwoFactorRequest(final UUID userId) {
+        return userRepository.findByIdForTwoFactorRequest(userId)
+                .orElseThrow(() -> new NotFound("User not found by id for two factor request."));
+    }
+
+
+
 }

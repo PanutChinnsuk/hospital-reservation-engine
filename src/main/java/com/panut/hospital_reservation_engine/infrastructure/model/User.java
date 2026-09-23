@@ -40,16 +40,10 @@ public class User implements UserModel {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
-    @NotBlank
-    @Email
-    @Column(name = "email", nullable = false, unique = true)
-    @Length(min = 8, max = 255)
-    private String email;
-
-    @NotBlank
-    @Column(name = "phone", nullable = false, unique = true)
-    @Length(min = 10, max = 20)
-    private String phone;
+    @NotNull
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_email_id", nullable = false, unique = true)
+    private UserEmail userEmail;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -88,12 +82,10 @@ public class User implements UserModel {
     @Builder
     public User(String username,
                 String passwordHash,
-                String email,
-                String phone) {
+                UserEmail userEmail) {
         this.username = username;
         this.passwordHash = passwordHash;
-        this.email = email;
-        this.phone = phone;
+        this.userEmail = userEmail;
 
     }
 
@@ -112,5 +104,9 @@ public class User implements UserModel {
         }
         this.userId = randomUUID;
         this.userRoles = Collections.emptySet();
+    }
+
+    public void setUserEmail(UserEmail userEmail) {
+        this.userEmail = userEmail;
     }
 }
