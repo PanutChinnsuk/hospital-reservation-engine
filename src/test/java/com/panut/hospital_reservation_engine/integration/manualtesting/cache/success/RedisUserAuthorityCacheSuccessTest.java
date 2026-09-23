@@ -30,7 +30,7 @@ public class RedisUserAuthorityCacheSuccessTest implements IntegrationDevTest {
     @BeforeAll
     void setUp() {
         user = new User("user1", "hashedP",
-                "skfo2o25@gmail.com", "20950252");
+                 null);
         user.toTestUser(UUID.randomUUID());
     }
 

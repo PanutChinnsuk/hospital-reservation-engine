@@ -66,7 +66,7 @@ public class AuthenticationSessionService {
     }
 
 
-    public void failSafeStaledUserSession(UUID sessionId,
+    private void failSafeStaledUserSession(UUID sessionId,
                      long afterCommitVersion) {
         CachedUserSession newCachedUserSession;
 
@@ -103,7 +103,7 @@ public class AuthenticationSessionService {
     }
 
 
-    public void replaceUserSessionCache(final UserSession userSession) {
+    private void replaceUserSessionCache(final UserSession userSession) {
         boolean success =
                 cacheUserSession(userSession.toCachedFutureCommitUserSession());
 
@@ -149,8 +149,8 @@ public class AuthenticationSessionService {
     }
 
 
-    public Map<String,String> getNon2FASessionToken(final User user,
-                                                     final String clientAddress) {
+    public Map<String,String> getAuthenticationTokens(final User user,
+                                                      final String clientAddress) {
         UserSession userSession = userSessionCreateService
                 .createUserSession(user, clientAddress);
 

@@ -8,6 +8,8 @@ import com.panut.hospital_reservation_engine.infrastructure.model.sharedmodel.Tw
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 @Service
 @Slf4j
 public class TwoFactorSessionCreateService {
@@ -23,16 +25,20 @@ public class TwoFactorSessionCreateService {
 
     public TwoFactorSession createSession(final TwoFactorCode twoFactorCode,
                                           final User user,
-                                          final String clientAddress) {
-        log.info("Create two factor session.");
-
-        return twoFactorSessionEntityManager.save(
+                                          final String clientAddress,
+                                          final UUID userSessionJwtIndividualKey) {
+        TwoFactorSession twoFactorSession = twoFactorSessionEntityManager.save(
             TwoFactorSession.builder()
                     .twoFactorCode(twoFactorCode)
                     .user(user)
                     .clientAddress(clientAddress)
                     .expiresAt(twoFactorSessionProperty.getExpiry())
+                    .userSessionJwtIndividualKey(userSessionJwtIndividualKey)
                     .build()
         );
+
+        log.info("Created two factor session.");
+
+        return twoFactorSession;
     }
 }

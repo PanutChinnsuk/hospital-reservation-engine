@@ -2,7 +2,7 @@ package com.panut.hospital_reservation_engine.infrastructure.security.jwt.filter
 
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.usersession.query.UserSessionFinder;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.validator.AuthenticationSessionValidator;
-import com.panut.hospital_reservation_engine.application.backend.users.user.UserFinder;
+import com.panut.hospital_reservation_engine.application.backend.users.user.query.UserFinder;
 import com.panut.hospital_reservation_engine.application.http.ServletRequestClientAddress;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
 import com.panut.hospital_reservation_engine.infrastructure.model.sharedmodel.UserSession;

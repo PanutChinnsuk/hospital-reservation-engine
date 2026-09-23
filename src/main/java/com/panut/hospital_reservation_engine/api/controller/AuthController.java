@@ -2,6 +2,7 @@ package com.panut.hospital_reservation_engine.api.controller;
 
 import com.panut.hospital_reservation_engine.api.data.authentication.AuthenticationData;
 import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorData;
+import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorVerificationData;
 import com.panut.hospital_reservation_engine.api.data.users.sessions.usersession.UserAllSessionsRevokeData;
 import com.panut.hospital_reservation_engine.api.data.users.sessions.usersession.UserSessionRevokeData;
 import com.panut.hospital_reservation_engine.api.response.DataResult;
@@ -42,11 +43,8 @@ public class AuthController {
     public ResponseEntity<DataResult<Map<String,String>>> verifyLogin(
             @RequestBody @Valid TwoFactorData data,
             HttpServletRequest request) {
-        String token = JwtTokenHeader.getValidTwoFactorSessionIdentifier(request);
-
         return ResponseEntityBuilder.ok(
-                authServ.verify2FA(data, ServletRequestClientAddress.getRaw(request),
-                        token)
+                authServ.verify2FA(TwoFactorVerificationData.toData(data, request))
         );
     }
 

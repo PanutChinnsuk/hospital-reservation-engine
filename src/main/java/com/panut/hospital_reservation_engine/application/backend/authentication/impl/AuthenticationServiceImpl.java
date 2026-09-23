@@ -1,6 +1,7 @@
 package com.panut.hospital_reservation_engine.application.backend.authentication.impl;
 
 import com.panut.hospital_reservation_engine.api.data.authentication.AuthenticationData;
+import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorVerificationData;
 import com.panut.hospital_reservation_engine.application.SpringTransactionSynchronization;
 import com.panut.hospital_reservation_engine.application.backend.authentication.service.sessiontokens.AuthenticationSessionService;
 import com.panut.hospital_reservation_engine.application.backend.authentication.userloginattempt.internal.InternalUserLoginAttemptCreateService;
@@ -8,7 +9,7 @@ import com.panut.hospital_reservation_engine.application.backend.authentication.
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.TwoFactorRequestService;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.session.query.TwoFactorSessionFinder;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.session.service.TwoFactorVerificationService;
-import com.panut.hospital_reservation_engine.application.backend.users.user.UserFinder;
+import com.panut.hospital_reservation_engine.application.backend.users.user.query.UserFinder;
 import com.panut.hospital_reservation_engine.application.encoder.EncoderService;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
 import com.panut.hospital_reservation_engine.infrastructure.exception.InvalidCredential;
@@ -19,7 +20,6 @@ import com.panut.hospital_reservation_engine.infrastructure.security.jwt.JwtToke
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.blacklist.JwtTokenBlacklist;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.claims.JwtClaims;
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwt;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -89,8 +89,8 @@ public class AuthenticationServiceImpl {
             throw new InvalidCredential("Unmatched password.");
         }
 
-        //change to if isVerified later
-        if (user.getEmail() != null) {
+
+        if (user.getUserEmail().getVerified() && 1 ==0) {
             return twoFactorRequestService
                     .requestTwoFactorSession(user, clientAddress,
                             TwoFactorTypeEnum.LOGIN_2FA);
@@ -98,41 +98,19 @@ public class AuthenticationServiceImpl {
 
 
         return authenticationSessionService.
-                getNon2FASessionToken(user, clientAddress);
+                getAuthenticationTokens(user, clientAddress);
     }
 
-    public Map<String,String> verifyLogin2FA(final String twoFactorToken,
-                                             final String clientAddress,
-                                             final String code) {
+    public Map<String,String> verifyLogin2FA(final TwoFactorVerificationData data) {
+        //skip the check if two factor session belongs to current
+        //user session, due to having no session
+        String userSessionJwt = null;
 
-        Claims validated = jwtClaims.getValidatedToken(twoFactorToken);
-        String jwtIndividualKey = JwtClaims.getIndividualKey(validated);
-        jwtTokenBlacklist.checkBlacklist(jwtIndividualKey);
-
-
-        UUID twoFactorSessionId = JwtClaims.getTokenId(validated);
-        TwoFactorTypeEnum twoFactorTypeEnum = JwtClaims.getEnum(validated,
-                TwoFactorTypeEnum.class, JwtTokenBuilder.TWO_FACTOR_TYPE_CLAIM);
-
-        TwoFactorSession session = twoFactorSessionFinder
-                .findForVerification(twoFactorSessionId);
-
-        try {
-            twoFactorVerificationService.verifyTwoFactorSession(session,
-                    clientAddress, code, TwoFactorTypeEnum.LOGIN_2FA);
-        }catch (Unauthorized e) {
-            if (e.isInvalidToken()) {
-                jwtTokenBlacklist.blacklist(jwtIndividualKey);
-                log.info("Forced blacklisted two factor token for unauthorized.");
-            }
-            throw e;
-        }
-
-
-        SpringTransactionSynchronization.runAfterTransaction(() ->
-                jwtTokenBlacklist.blacklist(jwtIndividualKey));
+        TwoFactorSession session = twoFactorVerificationService
+                .verifyFromRequest(data, TwoFactorTypeEnum.LOGIN_2FA,
+                        userSessionJwt);
 
         return authenticationSessionService.
-                getNon2FASessionToken(session.getUser(), clientAddress);
+                getAuthenticationTokens(session.getUser(), data.getClientAddress());
     }
 }

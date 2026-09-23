@@ -4,6 +4,9 @@ import com.panut.hospital_reservation_engine.application.backend.authentication.
 import com.panut.hospital_reservation_engine.application.backend.mail.MailSenderService;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.pendingdeletecached.usersession.service.PendingDeleteCachedUserSessionService;
 import com.panut.hospital_reservation_engine.application.encoder.EncoderService;
+import com.panut.hospital_reservation_engine.infrastructure.model.User;
+import com.panut.hospital_reservation_engine.infrastructure.model.UserEmail;
+import com.panut.hospital_reservation_engine.infrastructure.repository.UserEmailRepository;
 import com.panut.hospital_reservation_engine.infrastructure.repository.UserRepository;
 import com.panut.hospital_reservation_engine.infrastructure.repository.UserRoleRepository;
 import com.panut.hospital_reservation_engine.infrastructure.repository.UserRoleTypeRepository;
@@ -41,6 +44,7 @@ public class ManualTest implements CommandLineRunner {
     private final MailSenderService mailSenderService;
     private final SecureRandom secureRandom;
     private final JwtTokenBuilder jwtTokenBuilder;
+    private final UserEmailRepository userEmailRepository;
 
 
     public ManualTest(SecretKeyProperty secretKeyProperty,
@@ -54,7 +58,8 @@ public class ManualTest implements CommandLineRunner {
                       PendingDeleteCachedUserSessionService pendingDeleteCachedUserSessionService,
                       MailSenderService mailSenderService,
                       SecureRandom secureRandom,
-                      JwtTokenBuilder jwtTokenBuilder) {
+                      JwtTokenBuilder jwtTokenBuilder,
+                      UserEmailRepository userEmailRepository) {
         this.secretKeyProperty = secretKeyProperty;
         this.userRepository = userRepository;
         this.userRoleRepository = userRoleRepository;
@@ -66,6 +71,8 @@ public class ManualTest implements CommandLineRunner {
         this.mailSenderService = mailSenderService;
         this.secureRandom = secureRandom;
         this.jwtTokenBuilder = jwtTokenBuilder;
+        this.userEmailRepository = userEmailRepository;
+
     }
 
 
@@ -74,41 +81,9 @@ public class ManualTest implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
-        LocalDateTime now = LocalDateTime.now().plus(10, ChronoUnit.MINUTES);
-        Instant instant = now.toInstant(
-                ZoneOffset.of("+07:00")
-        );
 
 
-        String toKey = "ssecretssecretk36362652sssecretk36362652sssecretk36362652sk36362652s";
-        SecretKey testKey = Keys.hmacShaKeyFor(toKey.getBytes(StandardCharsets.UTF_8));
 
-        System.out.println("BEFORE JWT");
-        System.out.println(now);
-        System.out.println(instant);
-        System.out.println("BEFORE JWT");
-       // mailSenderService.testSend();
-        //test.opsForValue().set("ass", "shit");
-       // boolean success = pendingDeleteCachedUserSessionService.tryClearPendings();
-
-       // System.out.println(success);
-
-        String jwt = Jwts.builder()
-                .issuedAt(new Date())
-                .expiration(Date.from(instant))
-                .signWith(testKey)
-                .compact();
-
-        Claims claims = Jwts.parser()
-                .verifyWith(testKey)
-                .build()
-                .parseSignedClaims(jwt)
-                .getPayload();
-
-        System.out.println("AFTER JWT");
-        System.out.println(claims.getExpiration());
-
-        System.out.println("AFTER JWT");
 
     }
 }
