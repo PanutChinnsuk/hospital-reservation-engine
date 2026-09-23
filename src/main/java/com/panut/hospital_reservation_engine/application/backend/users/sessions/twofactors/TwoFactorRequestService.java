@@ -97,7 +97,7 @@ public class TwoFactorRequestService {
         String code = twoFactorCodeGenerator.getRandomCode();
         String hashed = encoderService.toHashed(code);
 
-        System.out.println(code);
+
 
         TwoFactorCode twoFactorCode = twoFactorCodeCreateService
                 .createCode(hashed,

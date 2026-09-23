@@ -98,12 +98,14 @@ public class User implements UserModel {
 
 
     public void toTestUser(UUID randomUUID) {
-        if (this.userId != null || this.userRoles != null) {
+        if (this.userId != null || this.userRoles != null ||
+        this.version != null) {
             throw new IllegalStateException("Cannot use commited user from db in testing" +
                     " session.");
         }
         this.userId = randomUUID;
         this.userRoles = Collections.emptySet();
+        this.version = 0L;
     }
 
     public void setUserEmail(UserEmail userEmail) {
