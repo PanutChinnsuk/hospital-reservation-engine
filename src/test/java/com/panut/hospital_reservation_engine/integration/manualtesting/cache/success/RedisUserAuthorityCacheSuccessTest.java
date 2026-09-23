@@ -5,6 +5,7 @@ import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.modelcache.CachedUser;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.service.RedisUserAuthorityCachingService;
 import com.panut.hospital_reservation_engine.integration.IntegrationDevTest;
+import com.panut.hospital_reservation_engine.model.Users;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -29,9 +30,7 @@ public class RedisUserAuthorityCacheSuccessTest implements IntegrationDevTest {
 
     @BeforeAll
     void setUp() {
-        user = new User("user1", "hashedP",
-                 null);
-        user.toTestUser(UUID.randomUUID());
+        user = Users.getTestUser();
     }
 
     @AfterEach
