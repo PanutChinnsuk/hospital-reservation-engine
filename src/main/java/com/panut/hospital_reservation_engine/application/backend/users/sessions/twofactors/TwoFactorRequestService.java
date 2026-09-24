@@ -134,11 +134,11 @@ public class TwoFactorRequestService {
     public Map<String,String> requestConfirmVerification(final UUID userId,
                                                          final String clientAddress,
                                                          final TwoFactorTypeEnum fromRequest,
-                                                         final String userAccessToken) {
+                                                         final String userSessionToken) {
         twoFactorRequestValidator.validateIsConfirmVerificationType(fromRequest);
-        User user = userFinder.findForTwoFactorRequest(userId);
+        User user = userFinder.findForTwoFactor(userId);
 
-        Claims validated = jwtClaims.getValidatedToken(userAccessToken);
+        Claims validated = jwtClaims.getValidatedToken(userSessionToken);
         UUID userSessionJwtIndividualKey = JwtClaims.getIndividualKeyAsUUID(validated);
 
         return requestTwoFactorSession(user, clientAddress, fromRequest, userSessionJwtIndividualKey);

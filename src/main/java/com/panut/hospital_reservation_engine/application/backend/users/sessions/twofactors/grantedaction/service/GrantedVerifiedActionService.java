@@ -2,6 +2,7 @@ package com.panut.hospital_reservation_engine.application.backend.users.sessions
 
 import com.panut.hospital_reservation_engine.application.CurrentUser;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.grantedaction.GrantedVerifiedActionEntityManager;
+import com.panut.hospital_reservation_engine.application.backend.users.user.query.UserFinder;
 import com.panut.hospital_reservation_engine.application.property.GrantedVerifiedActionProperty;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
 import com.panut.hospital_reservation_engine.infrastructure.annotation.clarity.OverloadHelper;
@@ -16,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -25,25 +28,34 @@ public class GrantedVerifiedActionService {
     private final GrantedVerifiedActionRepository grantedVerifiedActionRepository;
     private final GrantedVerifiedActionProperty property;
     private final JwtClaims jwtClaims;
+    private final UserFinder userFinder;
 
     public GrantedVerifiedActionService(GrantedVerifiedActionEntityManager grantedVerifiedActionEntityManager,
                                         GrantedVerifiedActionRepository grantedVerifiedActionRepository,
                                         GrantedVerifiedActionProperty grantedVerifiedActionProperty,
-                                        JwtClaims jwtClaims) {
+                                        JwtClaims jwtClaims,
+                                        UserFinder userFinder) {
         this.grantedVerifiedActionEntityManager = grantedVerifiedActionEntityManager;
         this.grantedVerifiedActionRepository = grantedVerifiedActionRepository;
         this.property = grantedVerifiedActionProperty;
         this.jwtClaims = jwtClaims;
+        this.userFinder = userFinder;
     }
 
     private void lockAndRevoke(final UUID userId,
                                final TwoFactorTypeEnum action) {
+
+
+        List<Long> ids = grantedVerifiedActionRepository
+                .findForRevoke(userId,
+                        action,
+                        LocalDateTime.now());
+
+
+
         grantedVerifiedActionRepository
                 .clearGrantedVerifiedActions(
-                        grantedVerifiedActionRepository
-                                .findForRevoke(userId,
-                                        action,
-                                        LocalDateTime.now())
+                      new HashSet<>(ids)
                 );
 
         log.info("Revoke all granted verified actions from user. (Specific action)");
@@ -67,8 +79,8 @@ public class GrantedVerifiedActionService {
         return granted;
     }
 
-    @OverloadHelper
-    private void consume(@Nullable UUID userId,
+
+    private void consumeGrantedAction(@Nullable UUID userId,
                               TwoFactorTypeEnum action,
                               String twoFactorToken) {
         Claims validated = jwtClaims.getValidatedToken(twoFactorToken);
@@ -79,23 +91,31 @@ public class GrantedVerifiedActionService {
         GrantedVerifiedAction granted = grantedVerifiedActionRepository
                 .findForConsume(currentUserId, action, LocalDateTime.now(),
                         jwtIndividualKey).orElseThrow(() ->
-                        new BusinessException("user does not have" +
-                                " granted action for " + action.name()));
+                        new BusinessException(String.format(
+                                "user does not have" +
+                                        " granted action for %s", action.name()
+                        )));
 
 
         lockAndRevoke(userId, action);
-        log.info(String.format("Consumed granted verified action. current revoke: %s")
-                ,granted.getRevoked());
+        log.info(String.format("Consumed granted verified action. current revoke: %s",
+                granted.getRevoked()));
     }
 
-    public void consumeGrantedAction(final TwoFactorTypeEnum twoFactorTypeEnum,
-                                     String twoFactorToken) {
-        consume(null, twoFactorTypeEnum, twoFactorToken);
-    }
 
-    public void consumeGrantedAction(final UUID userId,
-                                     final TwoFactorTypeEnum twoFactorTypeEnum,
-                                     String twoFactorToken) {
-        consume(userId, twoFactorTypeEnum, twoFactorToken);
+
+
+    public User consumeIfUserHasVerifiedEmail(final UUID currentUserId,
+                                          final TwoFactorTypeEnum required,
+                                final String twoFactorToken) {
+        User user = userFinder.findForTwoFactor(currentUserId);
+        if (user.isEmailVerified()) {
+            consumeGrantedAction(currentUserId,
+                    TwoFactorTypeEnum.PASSWORD_CHANGE, twoFactorToken);
+        }
+
+
+        return user;
+
     }
 }

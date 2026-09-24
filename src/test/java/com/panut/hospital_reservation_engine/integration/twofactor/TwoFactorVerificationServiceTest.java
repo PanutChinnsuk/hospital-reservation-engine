@@ -1,5 +1,6 @@
 package com.panut.hospital_reservation_engine.integration.twofactor;
 
+import com.panut.hospital_reservation_engine.TestConfig;
 import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorVerificationData;
 import com.panut.hospital_reservation_engine.api.data.users.registration.UserRegistrationData;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.TwoFactorRequestService;
@@ -18,6 +19,8 @@ import com.panut.hospital_reservation_engine.model.JwtTokens;
 import com.panut.hospital_reservation_engine.model.Users;
 import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.*;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -86,10 +89,13 @@ public class TwoFactorVerificationServiceTest implements IntegrationDevTest {
             return code;
         }).when(twoFactorCodeGenerator).getRandomCode();
 
+
+
+
         String twoFactorToken = twoFactorRequestService.requestTwoFactorSession(user,
                         "clientAddress",
                         TwoFactorTypeEnum.EMAIL_VERIFICATION, individualKey)
-                .get("twoFactorToken");
+                .get(TestConfig.TWO_FACTOR_TOKEN_MAP_KEY);
 
 
         Assertions.assertNotNull(twoFactorToken);

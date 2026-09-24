@@ -108,7 +108,14 @@ public class User implements UserModel {
         this.version = 0L;
     }
 
-    public void setUserEmail(UserEmail userEmail) {
-        this.userEmail = userEmail;
+
+    public boolean isEmailVerified() {
+        return this.userEmail.getVerified();
     }
+
+
+    public void changePassword(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+    }
+
 }

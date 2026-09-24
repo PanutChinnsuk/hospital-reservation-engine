@@ -1,5 +1,6 @@
 package com.panut.hospital_reservation_engine.api.data.users.registration;
 
+import com.panut.hospital_reservation_engine.infrastructure.annotation.regex.English;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -12,8 +13,8 @@ public class UserRegistrationData {
     @Length(min = 3, max = 40)
     private String username;
 
-    @NotBlank
-    @Pattern(regexp = "^[a-zA-Z0-9?$%#()+/_\\\\@&!<>{}*-]+$")
+
+    @English
     @Length(min = 8, max = 55)
     private String password;
 
