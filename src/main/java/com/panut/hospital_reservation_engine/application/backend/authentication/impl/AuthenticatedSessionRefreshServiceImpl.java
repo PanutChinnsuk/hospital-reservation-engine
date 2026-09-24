@@ -36,11 +36,11 @@ public class AuthenticatedSessionRefreshServiceImpl {
 
 
     public Map<String, String> refresh(final String refreshTokenJwt,
-                                       final String currentUserAccessTokenJwt,
+                                       final String currentUserSessionTokenJwt,
                                        final String clientAddress) {
         Claims validatedRefreshToken = jwtClaims.getValidatedToken(refreshTokenJwt);
-        Claims validatedUserAccessToken = jwtClaims
-                .getValidatedToken(currentUserAccessTokenJwt);
+        Claims validatedUserSessionToken = jwtClaims
+                .getValidatedToken(currentUserSessionTokenJwt);
 
         UUID refreshTokenId = JwtClaims.getTokenId(validatedRefreshToken);
         UserRefreshToken userRefreshToken = userRefreshTokenFinder
@@ -48,7 +48,7 @@ public class AuthenticatedSessionRefreshServiceImpl {
 
 
         authenticationSessionValidator.validateMatchedUserSessionIdentifier(
-                JwtClaims.getTokenId(validatedUserAccessToken),
+                JwtClaims.getTokenId(validatedUserSessionToken),
                 userRefreshToken
         );
         authenticationSessionValidator.validateAuthenticationSession(userRefreshToken,

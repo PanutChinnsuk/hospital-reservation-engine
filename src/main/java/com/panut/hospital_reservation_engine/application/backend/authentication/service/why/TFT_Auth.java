@@ -34,12 +34,12 @@ public class TFT_Auth {
 
     public DataResult<Map<String,String>> request(final TwoFactorRequest request,
                                    String clientAddress,
-                                                  String userAccessToken) {
+                                                  String userSessionToken) {
         UUID userId = CurrentUser.getCurrentUserId(null);
 
 
         return new DataResult<>(twoFactorRequestService.requestConfirmVerification(userId,
-                clientAddress, request.getRequestedTwoFactorType(), userAccessToken),
+                clientAddress, request.getRequestedTwoFactorType(), userSessionToken),
                 "requested tft");
 
 

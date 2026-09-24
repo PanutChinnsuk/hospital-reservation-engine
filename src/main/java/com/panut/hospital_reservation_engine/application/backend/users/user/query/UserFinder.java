@@ -2,7 +2,6 @@ package com.panut.hospital_reservation_engine.application.backend.users.user.que
 
 import com.panut.hospital_reservation_engine.infrastructure.exception.NotFound;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
-import com.panut.hospital_reservation_engine.infrastructure.model.UserEmail;
 import com.panut.hospital_reservation_engine.infrastructure.repository.UserRepository;
 import org.springframework.stereotype.Component;
 
@@ -28,8 +27,8 @@ public class UserFinder {
     }
 
 
-    public User findForTwoFactorRequest(final UUID userId) {
-        return userRepository.findByIdForTwoFactorRequest(userId)
+    public User findForTwoFactor(final UUID userId) {
+        return userRepository.findByIdForTwoFactor(userId)
                 .orElseThrow(() -> new NotFound("User not found by id for two factor request."));
     }
 

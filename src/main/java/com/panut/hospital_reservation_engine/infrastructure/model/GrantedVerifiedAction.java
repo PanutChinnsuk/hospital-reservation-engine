@@ -38,7 +38,7 @@ public class GrantedVerifiedAction {
     @Column(name = "revoked", nullable = false)
     private Boolean revoked;
 
-    @NotBlank
+    @NotNull
     @Enumerated(EnumType.STRING)
     @Column(name = "action")
     private TwoFactorTypeEnum action;

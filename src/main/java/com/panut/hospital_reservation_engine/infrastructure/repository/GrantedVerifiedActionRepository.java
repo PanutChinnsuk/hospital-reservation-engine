@@ -39,7 +39,7 @@ public interface GrantedVerifiedActionRepository extends JpaRepository<
             " AND gva.action = :action" +
             " AND gva.revoked = false" +
             " AND expiresAt >= :currentDatetime")
-    List<UUID> findForRevoke(@Param("userId") UUID userId,
+    List<Long> findForRevoke(@Param("userId") UUID userId,
                              @Param("action")TwoFactorTypeEnum action,
                              @Param("currentDatetime")LocalDateTime currentDatetime);
 
@@ -48,5 +48,5 @@ public interface GrantedVerifiedActionRepository extends JpaRepository<
     @Query("UPDATE GrantedVerifiedAction gva" +
             " SET gva.revoked = true WHERE" +
             " gva.actionId IN :actionIds")
-    void clearGrantedVerifiedActions(@Param("actionIds")List<UUID> actionIds);
+    void clearGrantedVerifiedActions(@Param("actionIds")Set<Long> actionIds);
 }
