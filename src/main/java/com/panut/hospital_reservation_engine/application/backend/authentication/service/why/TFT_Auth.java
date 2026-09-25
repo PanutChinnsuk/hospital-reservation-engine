@@ -5,6 +5,7 @@ import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorVe
 import com.panut.hospital_reservation_engine.api.data.users.credentials.PasswordChangeData;
 import com.panut.hospital_reservation_engine.api.response.DataResult;
 import com.panut.hospital_reservation_engine.application.CurrentUser;
+import com.panut.hospital_reservation_engine.application.backend.users.recoverycode.service.UserOneTimeRecoveryCodeService;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.TwoFactorRequestService;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.session.service.TwoFactorVerificationService;
 import com.panut.hospital_reservation_engine.application.backend.users.user.email.impl.UserEmailVerificationServiceImpl;
@@ -25,15 +26,18 @@ public class TFT_Auth {
     private final TwoFactorVerificationService twoFactorVerificationService;
     private final UserEmailVerificationServiceImpl userEmailVerificationService;
     private final UserCredentialServiceImpl userCredentialService;
+    private final UserOneTimeRecoveryCodeService userOneTimeRecoveryCodeService;
 
     public TFT_Auth(TwoFactorRequestService twoFactorRequestService,
                     TwoFactorVerificationService twoFactorVerificationService,
                     UserEmailVerificationServiceImpl userEmailVerificationService,
-                    UserCredentialServiceImpl userCredentialService) {
+                    UserCredentialServiceImpl userCredentialService,
+                    UserOneTimeRecoveryCodeService userOneTimeRecoveryCodeService) {
         this.twoFactorRequestService = twoFactorRequestService;
         this.twoFactorVerificationService = twoFactorVerificationService;
         this.userEmailVerificationService = userEmailVerificationService;
         this.userCredentialService = userCredentialService;
+        this.userOneTimeRecoveryCodeService = userOneTimeRecoveryCodeService;
     }
 
 
@@ -95,6 +99,16 @@ public class TFT_Auth {
 
 
 
+    }
+
+
+    public DataResult otpRevCode() {
+        userOneTimeRecoveryCodeService
+                .createCode(null);
+
+
+
+        return DataResult.defaultValue("create otpRevCode.");
     }
 
 

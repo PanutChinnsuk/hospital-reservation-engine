@@ -1,9 +1,6 @@
 package com.panut.hospital_reservation_engine.application.backend.authentication.service;
 
-import com.panut.hospital_reservation_engine.api.data.authentication.AuthenticationData;
-import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorData;
-import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorRequest;
-import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorVerificationData;
+import com.panut.hospital_reservation_engine.api.data.authentication.*;
 import com.panut.hospital_reservation_engine.api.data.users.sessions.usersession.UserAllSessionsRevokeData;
 import com.panut.hospital_reservation_engine.api.data.users.sessions.usersession.UserSessionRevokeData;
 import com.panut.hospital_reservation_engine.api.response.DataResult;
@@ -79,10 +76,14 @@ public class AuthServ {
                 "Successfully verify login via 2fa.");
     }
 
-    public DataResult verify2FA(TwoFactorRequest twoFactorRequest) {
+    public DataResult recovery(UserOneTimeRecoveryCodeVerificationData data,
+                               UserOneTimeRecoveryCodeData otpData) {
 
 
-        return new DataResult(twoFactorRequestService,
-                "Successfully verify login via 2fa.");
+        return new DataResult(authenticationService.useRecoveryCode(data,
+                otpData),
+                "Successfully verify login via otp recovery code.");
     }
+
+
 }

@@ -30,8 +30,7 @@ public class UserOneTimeRecoveryCodeValidator {
             throw new BusinessException("Incorrect recovery password.");
         }
 
-        if (!encoderService.isRawEqualHashed(recoveryCode,
-                code.getCode())) {
+        if (!code.getCode().equals(recoveryCode)) {
             throw new BusinessException("Incorrect recovery code.");
         }
     }

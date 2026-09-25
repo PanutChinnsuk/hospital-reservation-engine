@@ -26,6 +26,8 @@ public class CustomExceptionHandler {
         errorList.put(s.name() + " : " + s.value(),
                 t.getLocalizedMessage());
 
+        t.printStackTrace();
+
         errorList.put("URI", r.getRequestURI().toString());
         errorList.put("URL", r.getRequestURL().toString());
         errorList.put("ExceptionClass", t.getClass().getSimpleName());

@@ -38,6 +38,6 @@ public interface UserOneTimeRecoveryCodeRepository extends
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE UserOneTimeRecoveryCode c SET c.revoked = true" +
             " WHERE c.codeId IN :codeIds")
-    void revokeAll(@Param("codeids")List<Long> codeIds);
+    void revokeAll(@Param("codeIds")List<Long> codeIds);
 
 }

@@ -25,14 +25,12 @@ public class UserCreateServiceImpl implements UserCreateService {
     @Override
     public User createUser(final UserRegistrationData data,
                            final UserEmail userEmail) {
-        String passwordHash = encoderService.toHashed(
-                data.getPassword()
-        );
 
         User user = userEntityManager.save(
                 User.builder()
                         .username(data.getUsername())
-                        .passwordHash(passwordHash)
+                        .passwordHash(encoderService.toHashed(data.getPassword()))
+                        .recoveryPasswordHash(encoderService.toHashed(data.getRecoveryPassword()))
                         .userEmail(userEmail)
                         .build()
         );
