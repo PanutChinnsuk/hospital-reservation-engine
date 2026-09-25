@@ -104,7 +104,8 @@ public class TwoFactorVerificationServiceTest implements IntegrationDevTest {
 
         TwoFactorVerificationData data = new TwoFactorVerificationData(twoFactorToken,
                 "clientAddress", capturedCode.get());
-        TwoFactorSession session = twoFactorVerificationService.verifyFromRequest(data, TwoFactorTypeEnum.EMAIL_VERIFICATION,
+        TwoFactorSession session = twoFactorVerificationService
+                .verifyFromRequest(data, TwoFactorTypeEnum.EMAIL_VERIFICATION,
                 currentUserSessionJwtToken);
 
         Assertions.assertTrue(session.getRevoked());

@@ -4,7 +4,9 @@ import com.panut.hospital_reservation_engine.api.controller.AllowedAllAuthorized
 import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorData;
 import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorRequest;
 import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorVerificationData;
+import com.panut.hospital_reservation_engine.api.data.users.credentials.PasswordChangeData;
 import com.panut.hospital_reservation_engine.api.response.DataResult;
+import com.panut.hospital_reservation_engine.application.backend.users.user.impl.UserCredentialServiceImpl;
 import com.panut.hospital_reservation_engine.application.http.ServletRequestClientAddress;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.JwtTokenHeader;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.claims.JwtClaims;
@@ -23,8 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class TFT_Controller {
     private final TFT_Auth tftAuth;
 
+
     public TFT_Controller(TFT_Auth tftAuth) {
         this.tftAuth = tftAuth;
+
     }
 
 
@@ -47,6 +51,17 @@ public class TFT_Controller {
                 tftAuth.getGrant(TwoFactorVerificationData
                         .toData(data, sr),
                         JwtTokenHeader.getValidUserAccessIdentifier(sr)),
+                HttpStatus.OK);
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<DataResult> changePassword(@Valid @RequestBody PasswordChangeData data,
+                                                     HttpServletRequest request) {
+
+        tftAuth.changePassword(data,
+                JwtTokenHeader.getValidTwoFactorSessionIdentifier(request));
+
+        return new ResponseEntity<>(DataResult.defaultValue("Changed password."),
                 HttpStatus.OK);
     }
 

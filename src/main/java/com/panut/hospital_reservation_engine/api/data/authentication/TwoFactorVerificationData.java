@@ -1,5 +1,6 @@
 package com.panut.hospital_reservation_engine.api.data.authentication;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.panut.hospital_reservation_engine.application.http.ServletRequestClientAddress;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.JwtTokenHeader;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,6 +24,7 @@ public class TwoFactorVerificationData {
 
 
 
+    @JsonIgnore
     public static TwoFactorVerificationData toData(TwoFactorData twoFactorData,
                                                    HttpServletRequest request) {
 

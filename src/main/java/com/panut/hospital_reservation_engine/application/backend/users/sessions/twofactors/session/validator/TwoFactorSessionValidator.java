@@ -28,10 +28,16 @@ public class TwoFactorSessionValidator {
         TwoFactorTypeEnum fromServer = twoFactorSession.getTwoFactorCode()
                 .getTwoFactorTypeEnum();
 
+        System.out.println(fromIdentifier);
+        System.out.println(fromServer);
+        System.out.println(requiredTwoFactorType);
+
         boolean serverAndIdentifierNotMatched = !fromServer.equals(fromIdentifier);
         boolean serverAndRequiredNotMatched = !fromServer.equals(requiredTwoFactorType);
 
         if (serverAndIdentifierNotMatched || serverAndRequiredNotMatched) {
+
+
             throw new BusinessException("Mismatched two factor type.");
         }
     }

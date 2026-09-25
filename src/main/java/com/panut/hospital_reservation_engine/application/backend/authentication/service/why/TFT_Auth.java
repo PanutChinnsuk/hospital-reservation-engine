@@ -2,11 +2,13 @@ package com.panut.hospital_reservation_engine.application.backend.authentication
 
 import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorRequest;
 import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorVerificationData;
+import com.panut.hospital_reservation_engine.api.data.users.credentials.PasswordChangeData;
 import com.panut.hospital_reservation_engine.api.response.DataResult;
 import com.panut.hospital_reservation_engine.application.CurrentUser;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.TwoFactorRequestService;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.session.service.TwoFactorVerificationService;
 import com.panut.hospital_reservation_engine.application.backend.users.user.email.impl.UserEmailVerificationServiceImpl;
+import com.panut.hospital_reservation_engine.application.backend.users.user.impl.UserCredentialServiceImpl;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
 import com.panut.hospital_reservation_engine.infrastructure.model.GrantedVerifiedAction;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.JwtTokenHeader;
@@ -22,13 +24,16 @@ public class TFT_Auth {
     private final TwoFactorRequestService twoFactorRequestService;
     private final TwoFactorVerificationService twoFactorVerificationService;
     private final UserEmailVerificationServiceImpl userEmailVerificationService;
+    private final UserCredentialServiceImpl userCredentialService;
 
     public TFT_Auth(TwoFactorRequestService twoFactorRequestService,
                     TwoFactorVerificationService twoFactorVerificationService,
-                    UserEmailVerificationServiceImpl userEmailVerificationService) {
+                    UserEmailVerificationServiceImpl userEmailVerificationService,
+                    UserCredentialServiceImpl userCredentialService) {
         this.twoFactorRequestService = twoFactorRequestService;
         this.twoFactorVerificationService = twoFactorVerificationService;
         this.userEmailVerificationService = userEmailVerificationService;
+        this.userCredentialService = userCredentialService;
     }
 
 
@@ -46,14 +51,31 @@ public class TFT_Auth {
 
     }
 
+
+
+    public DataResult changePassword(PasswordChangeData data,
+                                                         String twoFactorToken) {
+
+
+
+        userCredentialService
+                .updatePassword(null, twoFactorToken, data);
+
+
+        return DataResult.defaultValue("Changed user password.");
+
+
+
+    }
+
+
     public DataResult getGrant(TwoFactorVerificationData data,
                                String userSessionJwt) {
         GrantedVerifiedAction action = twoFactorVerificationService
                 .verifyAndGrant(data, TwoFactorTypeEnum.PASSWORD_CHANGE,
                         userSessionJwt);
 
-        System.out.println(action.getAction());
-        System.out.println(action.getRevoked());
+
 
 
         return DataResult.defaultValue("grant action");

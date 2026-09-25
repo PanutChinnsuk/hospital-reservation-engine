@@ -6,6 +6,7 @@ import com.panut.hospital_reservation_engine.application.backend.users.user.quer
 import com.panut.hospital_reservation_engine.application.property.GrantedVerifiedActionProperty;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
 import com.panut.hospital_reservation_engine.infrastructure.annotation.clarity.OverloadHelper;
+import com.panut.hospital_reservation_engine.infrastructure.aop.anno.UseCurrentUserIdIfProvidedUserIdIsNull;
 import com.panut.hospital_reservation_engine.infrastructure.exception.BusinessException;
 import com.panut.hospital_reservation_engine.infrastructure.model.GrantedVerifiedAction;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
@@ -42,7 +43,7 @@ public class GrantedVerifiedActionService {
         this.userFinder = userFinder;
     }
 
-    private void lockAndRevoke(final UUID userId,
+    private void lockAllAndRevoke(final UUID userId,
                                final TwoFactorTypeEnum action) {
 
 
@@ -55,7 +56,7 @@ public class GrantedVerifiedActionService {
 
         grantedVerifiedActionRepository
                 .clearGrantedVerifiedActions(
-                      new HashSet<>(ids)
+                        ids
                 );
 
         log.info("Revoke all granted verified actions from user. (Specific action)");
@@ -80,6 +81,7 @@ public class GrantedVerifiedActionService {
     }
 
 
+    @OverloadHelper
     private void consumeGrantedAction(@Nullable UUID userId,
                               TwoFactorTypeEnum action,
                               String twoFactorToken) {
@@ -97,25 +99,40 @@ public class GrantedVerifiedActionService {
                         )));
 
 
-        lockAndRevoke(userId, action);
+        lockAllAndRevoke(userId, action);
         log.info(String.format("Consumed granted verified action. current revoke: %s",
                 granted.getRevoked()));
     }
 
 
-
-
-    public User consumeIfUserHasVerifiedEmail(final UUID currentUserId,
-                                          final TwoFactorTypeEnum required,
-                                final String twoFactorToken) {
-        User user = userFinder.findForTwoFactor(currentUserId);
+    @OverloadHelper
+    private User ifUserEmailIsVerified(final User user,
+                                       final TwoFactorTypeEnum required,
+                                       final String twoFactorToken) {
         if (user.isEmailVerified()) {
-            consumeGrantedAction(currentUserId,
-                    TwoFactorTypeEnum.PASSWORD_CHANGE, twoFactorToken);
+            consumeGrantedAction(user.getUserId(),
+                    required, twoFactorToken);
         }
 
-
         return user;
+    }
 
+
+
+    public User consumeIfUserHasVerifiedEmail(final UUID userId,
+                                          final TwoFactorTypeEnum required,
+                                final String twoFactorToken) {
+        UUID currentUserId = CurrentUser.getCurrentUserId(userId);
+        User user = userFinder.findForTwoFactor(currentUserId);
+
+
+        return ifUserEmailIsVerified(user, required, twoFactorToken);
+
+    }
+
+    public User consumeIfUserHasVerifiedEmail(final User user,
+                                              final TwoFactorTypeEnum required,
+                                              final String twoFactorToken) {
+        return ifUserEmailIsVerified(user, required, twoFactorToken);
     }
 }
