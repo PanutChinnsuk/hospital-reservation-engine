@@ -43,13 +43,13 @@ public class UserOneTimeRecoveryCodeServiceImpl implements UserOneTimeRecoveryCo
         userOneTimeRecoveryCodeRepository.revokeAll(codeIds);
     }
 
+    @Override
     @UseCurrentUserIdIfProvidedUserIdIsNull
     public UserOneTimeRecoveryCode createCode(@AutofillUserIdIfNull UUID userId) {
+        lockAllAndRevoke(userId);
+
         UserOneTimeRecoveryCode code = userOneTimeRecoveryCodeCreateService
                 .createUserOneTimeRecoveryCode(userId);
-
-
-        lockAllAndRevoke(userId);
 
 
         return code;
@@ -61,6 +61,7 @@ public class UserOneTimeRecoveryCodeServiceImpl implements UserOneTimeRecoveryCo
     public void consume(@AutofillUserIdIfNull UUID userId,
                         final UserOneTimeRecoveryCodeData data) {
         User user = userFinder.findGenericUser(userId);
+
         UserOneTimeRecoveryCode code = userOneTimeRecoveryCodeFinder
                 .getOneTimeRecoveryCode(user.getUserId());
 

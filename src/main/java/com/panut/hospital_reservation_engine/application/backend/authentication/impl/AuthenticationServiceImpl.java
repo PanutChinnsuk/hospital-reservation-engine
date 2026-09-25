@@ -69,7 +69,6 @@ public class AuthenticationServiceImpl {
     public Map<String,String> authenticate(final AuthenticationData data,
                                            final String clientAddress) {
 
-
         String username = data.getUsername();
         String password = data.getPassword();
 
@@ -89,7 +88,7 @@ public class AuthenticationServiceImpl {
         }
 
 
-        if (user.getUserEmail().getVerified() && 1 ==0) {
+        if (user.getUserEmail().getVerified()) {
             return twoFactorRequestService
                     .requestTwoFactorSession(user, clientAddress,
                             TwoFactorTypeEnum.LOGIN_2FA);

@@ -18,6 +18,10 @@ public class UserRegistrationData {
     @Length(min = 8, max = 55)
     private String password;
 
+    @English
+    @Length(min = 8, max = 55)
+    private String recoveryPassword;
+
     @NotBlank
     @Email
     @Length(min = 8, max = 250)

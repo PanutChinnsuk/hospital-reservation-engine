@@ -69,6 +69,7 @@ public class TwoFactorVerificationServiceTest implements IntegrationDevTest {
         UserRegistrationData data = new UserRegistrationData();
         data.setUsername("username");
         data.setPassword("password");
+        data.setRecoveryPassword("password");
 
         user = userCreateService.createUser(
                 data, userEmail);

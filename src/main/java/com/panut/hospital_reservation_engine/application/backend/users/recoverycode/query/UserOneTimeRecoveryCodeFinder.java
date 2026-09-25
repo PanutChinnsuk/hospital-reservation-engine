@@ -1,5 +1,6 @@
 package com.panut.hospital_reservation_engine.application.backend.users.recoverycode.query;
 
+import com.panut.hospital_reservation_engine.infrastructure.exception.BusinessException;
 import com.panut.hospital_reservation_engine.infrastructure.model.UserOneTimeRecoveryCode;
 import com.panut.hospital_reservation_engine.infrastructure.repository.UserOneTimeRecoveryCodeRepository;
 import org.springframework.data.domain.PageRequest;
@@ -25,10 +26,9 @@ public class UserOneTimeRecoveryCodeFinder {
         List<UserOneTimeRecoveryCode> codes = userOneTimeRecoveryCodeRepository
                 .findByUserId(userId, safe);
 
-        if (codes.isEmpty()) return null;
+        if (codes.isEmpty()) throw new BusinessException("Invalid code.");
 
-        return userOneTimeRecoveryCodeRepository.findByUserId(userId, safe)
-                .getFirst();
+        return codes.getFirst();
 
     }
 }

@@ -23,6 +23,7 @@ public class Users {
 
         User user = new User(TestConfig.TEST_USERNAME,
                 TestConfig.TEST_USER_PASSWORD,
+                TestConfig.TEST_USER_RECOVERY_PASSWORD,
                 null);
         user.toTestUser(UUID.randomUUID());
 

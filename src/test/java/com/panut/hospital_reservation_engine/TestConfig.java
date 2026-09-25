@@ -17,5 +17,6 @@ public final class TestConfig {
 
     //PERSISTED USER ENTITY'S PASSWORD
     public static final String TEST_USER_PASSWORD = "admin";
+    public static final String TEST_USER_RECOVERY_PASSWORD = "admin";
 
 }

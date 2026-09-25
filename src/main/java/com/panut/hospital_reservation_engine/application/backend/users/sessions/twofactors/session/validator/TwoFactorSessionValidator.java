@@ -28,9 +28,6 @@ public class TwoFactorSessionValidator {
         TwoFactorTypeEnum fromServer = twoFactorSession.getTwoFactorCode()
                 .getTwoFactorTypeEnum();
 
-        System.out.println(fromIdentifier);
-        System.out.println(fromServer);
-        System.out.println(requiredTwoFactorType);
 
         boolean serverAndIdentifierNotMatched = !fromServer.equals(fromIdentifier);
         boolean serverAndRequiredNotMatched = !fromServer.equals(requiredTwoFactorType);
@@ -46,6 +43,7 @@ public class TwoFactorSessionValidator {
                                             UUID userSessionJwtIndividualKey) {
         TwoFactorTypeEnum fromServer = twoFactorSession.getTwoFactorCode()
                 .getTwoFactorTypeEnum();
+
 
         if (skipUserSessionJwtIndividualKeyCheck.contains(fromServer)) return;
 

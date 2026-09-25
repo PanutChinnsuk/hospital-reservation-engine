@@ -105,7 +105,7 @@ public class TwoFactorRequestService {
 
         TwoFactorSession twoFactorSession = twoFactorSessionCreateService
                 .createSession(twoFactorCode, user, clientAddress,
-                        userSessionJwtIndividualKey);
+                        usedJwtIndividualKey);
 
         String jwt = jwtTokenBuilder.generateTwoFactorToken(twoFactorSession);
         sendEmail(user, twoFactorTypeEnum, toMessage(twoFactorTypeEnum, code));

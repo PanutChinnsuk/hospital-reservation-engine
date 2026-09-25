@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/two-factor")
 public class TFT_Controller {
@@ -73,6 +75,15 @@ public class TFT_Controller {
                 tftAuth.verifyEmail(TwoFactorVerificationData
                         .toData(data, sr),
                         JwtTokenHeader.getValidUserAccessIdentifier(sr)),
+                HttpStatus.OK);
+    }
+
+
+    @PostMapping("/otp-rev-code-create")
+    public ResponseEntity<DataResult> createOtpRevCode() {
+
+        return new ResponseEntity<>(
+                tftAuth.otpRevCode(),
                 HttpStatus.OK);
     }
 }
