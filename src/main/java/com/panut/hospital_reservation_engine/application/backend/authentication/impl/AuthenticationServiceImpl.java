@@ -2,16 +2,20 @@ package com.panut.hospital_reservation_engine.application.backend.authentication
 
 import com.panut.hospital_reservation_engine.api.data.authentication.AuthenticationData;
 import com.panut.hospital_reservation_engine.api.data.authentication.TwoFactorVerificationData;
+import com.panut.hospital_reservation_engine.api.data.authentication.UserOneTimeRecoveryCodeData;
+import com.panut.hospital_reservation_engine.api.data.authentication.UserOneTimeRecoveryCodeVerificationData;
 import com.panut.hospital_reservation_engine.application.SpringTransactionSynchronization;
 import com.panut.hospital_reservation_engine.application.backend.authentication.service.sessiontokens.AuthenticationSessionService;
 import com.panut.hospital_reservation_engine.application.backend.authentication.userloginattempt.internal.InternalUserLoginAttemptCreateService;
 import com.panut.hospital_reservation_engine.application.backend.authentication.userloginattempt.validator.UserLoginAttemptValidator;
+import com.panut.hospital_reservation_engine.application.backend.users.recoverycode.service.UserOneTimeRecoveryCodeService;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.TwoFactorRequestService;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.session.query.TwoFactorSessionFinder;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.session.service.TwoFactorVerificationService;
 import com.panut.hospital_reservation_engine.application.backend.users.user.query.UserFinder;
 import com.panut.hospital_reservation_engine.application.encoder.EncoderService;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
+import com.panut.hospital_reservation_engine.infrastructure.annotation.clarity.OverloadHelper;
 import com.panut.hospital_reservation_engine.infrastructure.exception.InvalidCredential;
 import com.panut.hospital_reservation_engine.infrastructure.exception.Unauthorized;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
@@ -37,9 +41,8 @@ public class AuthenticationServiceImpl {
     private final InternalUserLoginAttemptCreateService internalUserLoginAttemptCreateService;
     private final TwoFactorRequestService twoFactorRequestService;
     private final TwoFactorVerificationService twoFactorVerificationService;
-    private final JwtClaims jwtClaims;
-    private final TwoFactorSessionFinder twoFactorSessionFinder;
-    private final JwtTokenBlacklist jwtTokenBlacklist;
+    private final UserOneTimeRecoveryCodeService userOneTimeRecoveryCodeService;
+
 
     public AuthenticationServiceImpl(EncoderService encoderService,
                                      UserFinder userFinder,
@@ -48,9 +51,7 @@ public class AuthenticationServiceImpl {
                                      AuthenticationSessionService authenticationSessionService,
                                      TwoFactorRequestService twoFactorRequestService,
                                      TwoFactorVerificationService twoFactorVerificationService,
-                                     JwtClaims jwtClaims,
-                                     TwoFactorSessionFinder twoFactorSessionFinder,
-                                     JwtTokenBlacklist jwtTokenBlacklist) {
+                                     UserOneTimeRecoveryCodeService userOneTimeRecoveryCodeService) {
 
 
         this.encoderService = encoderService;
@@ -60,9 +61,7 @@ public class AuthenticationServiceImpl {
         this.authenticationSessionService = authenticationSessionService;
         this.twoFactorRequestService = twoFactorRequestService;
         this.twoFactorVerificationService = twoFactorVerificationService;
-        this.jwtClaims = jwtClaims;
-        this.twoFactorSessionFinder = twoFactorSessionFinder;
-        this.jwtTokenBlacklist = jwtTokenBlacklist;
+        this.userOneTimeRecoveryCodeService = userOneTimeRecoveryCodeService;
 
     }
 
@@ -101,7 +100,8 @@ public class AuthenticationServiceImpl {
                 getAuthenticationTokens(user, clientAddress);
     }
 
-    public Map<String,String> verifyLogin2FA(final TwoFactorVerificationData data) {
+    @OverloadHelper
+    private TwoFactorSession handleTwoFactorLogin(final TwoFactorVerificationData data) {
         //skip the check if two factor session belongs to current
         //user session, due to having no session
         String userSessionJwt = null;
@@ -109,6 +109,22 @@ public class AuthenticationServiceImpl {
         TwoFactorSession session = twoFactorVerificationService
                 .verifyFromRequest(data, TwoFactorTypeEnum.LOGIN_2FA,
                         userSessionJwt);
+
+        return session;
+    }
+
+    public Map<String,String> verifyLogin2FA(final TwoFactorVerificationData data) {
+        TwoFactorSession session =  handleTwoFactorLogin(data);
+
+        return authenticationSessionService.
+                getAuthenticationTokens(session.getUser(), data.getClientAddress());
+    }
+
+    public Map<String,String> useRecoveryCode(final UserOneTimeRecoveryCodeVerificationData data,
+                                              final UserOneTimeRecoveryCodeData recoveryData) {
+        TwoFactorSession session = handleTwoFactorLogin(data);
+        userOneTimeRecoveryCodeService
+                .consume(session.getUser().getUserId(), recoveryData);
 
         return authenticationSessionService.
                 getAuthenticationTokens(session.getUser(), data.getClientAddress());

@@ -32,6 +32,12 @@ public class UserFinder {
                 .orElseThrow(() -> new NotFound("User not found by id for two factor request."));
     }
 
+    public User findGenericUser(final UUID userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new NotFound("User not found by id for generic purpose."));
+    }
+
+
 
 
 }

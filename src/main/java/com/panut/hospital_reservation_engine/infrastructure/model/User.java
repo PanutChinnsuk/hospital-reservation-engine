@@ -40,6 +40,10 @@ public class User implements UserModel {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @NotBlank
+    @Column(name = "recovery_password_hash", nullable = false)
+    private String recoveryPasswordHash;
+
     @NotNull
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_email_id", nullable = false, unique = true)
@@ -82,9 +86,11 @@ public class User implements UserModel {
     @Builder
     public User(String username,
                 String passwordHash,
+                String recoveryPasswordHash,
                 UserEmail userEmail) {
         this.username = username;
         this.passwordHash = passwordHash;
+        this.recoveryPasswordHash = recoveryPasswordHash;
         this.userEmail = userEmail;
 
     }
@@ -116,6 +122,10 @@ public class User implements UserModel {
 
     public void changePassword(String newPasswordHash) {
         this.passwordHash = newPasswordHash;
+    }
+
+    public void changeRecoveryPassword(String newRecoveryPasswordHash) {
+        this.recoveryPasswordHash = newRecoveryPasswordHash;
     }
 
 }

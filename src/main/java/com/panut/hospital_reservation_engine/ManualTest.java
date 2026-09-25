@@ -4,6 +4,7 @@ import com.panut.hospital_reservation_engine.application.backend.authentication.
 import com.panut.hospital_reservation_engine.application.backend.mail.MailSenderService;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.pendingdeletecached.usersession.service.PendingDeleteCachedUserSessionService;
 import com.panut.hospital_reservation_engine.application.encoder.EncoderService;
+import com.panut.hospital_reservation_engine.infrastructure.aop.anno.UseCurrentUserIdIfProvidedUserIdIsNull;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
 import com.panut.hospital_reservation_engine.infrastructure.model.UserEmail;
 import com.panut.hospital_reservation_engine.infrastructure.repository.UserEmailRepository;
@@ -30,6 +31,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.UUID;
 
 @Component
 public class ManualTest implements CommandLineRunner {
@@ -45,6 +47,7 @@ public class ManualTest implements CommandLineRunner {
     private final SecureRandom secureRandom;
     private final JwtTokenBuilder jwtTokenBuilder;
     private final UserEmailRepository userEmailRepository;
+    private final ProxyTestClass proxyTestClass;
 
 
     public ManualTest(SecretKeyProperty secretKeyProperty,
@@ -59,7 +62,8 @@ public class ManualTest implements CommandLineRunner {
                       MailSenderService mailSenderService,
                       SecureRandom secureRandom,
                       JwtTokenBuilder jwtTokenBuilder,
-                      UserEmailRepository userEmailRepository) {
+                      UserEmailRepository userEmailRepository,
+                      ProxyTestClass proxyTestClass) {
         this.secretKeyProperty = secretKeyProperty;
         this.userRepository = userRepository;
         this.userRoleRepository = userRoleRepository;
@@ -72,6 +76,7 @@ public class ManualTest implements CommandLineRunner {
         this.secureRandom = secureRandom;
         this.jwtTokenBuilder = jwtTokenBuilder;
         this.userEmailRepository = userEmailRepository;
+        this.proxyTestClass = proxyTestClass;
 
     }
 
@@ -80,6 +85,7 @@ public class ManualTest implements CommandLineRunner {
     @Transactional
     @Override
     public void run(String... args) throws Exception {
+
 
 
 

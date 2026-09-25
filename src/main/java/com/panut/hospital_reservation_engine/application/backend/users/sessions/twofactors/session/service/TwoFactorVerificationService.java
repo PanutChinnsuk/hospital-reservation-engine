@@ -52,7 +52,7 @@ public class TwoFactorVerificationService {
 
     public void verifyTwoFactorSession(TwoFactorSession twoFactorSession,
                                        String clientAddress,
-                                       String code,
+                                       @Nullable String code,
                                        TwoFactorTypeEnum fromIdentifier,
                                        TwoFactorTypeEnum requiredTwoFactorType,
                                        UUID userSessionJwtIndividualKey) {
@@ -70,7 +70,9 @@ public class TwoFactorVerificationService {
                         clientAddress);
         twoFactorSessionValidator.validateSameType(fromIdentifier, twoFactorSession,
                 requiredTwoFactorType);
-        twoFactorSessionValidator.validateCode(code, twoFactorSession);
+
+        if (code != null) twoFactorSessionValidator.validateCode(code, twoFactorSession);
+
     }
 
     private UUID getUserSessionJwtIndividualKey(String userSessionJwt) {
@@ -92,15 +94,16 @@ public class TwoFactorVerificationService {
 
 
         UUID twoFactorSessionId = JwtClaims.getTokenId(validated);
-        TwoFactorTypeEnum twoFactorTypeEnum = JwtClaims.getEnum(validated,
+        TwoFactorTypeEnum fromIdentifier = JwtClaims.getEnum(validated,
                 TwoFactorTypeEnum.class, JwtTokenBuilder.TWO_FACTOR_TYPE_CLAIM);
 
         TwoFactorSession session = twoFactorSessionFinder
                 .findForVerification(twoFactorSessionId);
 
+
         try {
             verifyTwoFactorSession(session,
-                    data.getClientAddress(), data.getCode(), twoFactorTypeEnum,
+                    data.getClientAddress(), data.getCode(), fromIdentifier,
                     requiredTwoFactorType, userSessionJwtIndividualKey);
         }catch (Unauthorized e) {
             if (e.isInvalidToken()) {

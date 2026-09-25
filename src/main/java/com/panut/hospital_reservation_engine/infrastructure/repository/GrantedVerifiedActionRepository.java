@@ -48,5 +48,5 @@ public interface GrantedVerifiedActionRepository extends JpaRepository<
     @Query("UPDATE GrantedVerifiedAction gva" +
             " SET gva.revoked = true WHERE" +
             " gva.actionId IN :actionIds")
-    void clearGrantedVerifiedActions(@Param("actionIds")Set<Long> actionIds);
+    void clearGrantedVerifiedActions(@Param("actionIds")List<Long> actionIds);
 }
