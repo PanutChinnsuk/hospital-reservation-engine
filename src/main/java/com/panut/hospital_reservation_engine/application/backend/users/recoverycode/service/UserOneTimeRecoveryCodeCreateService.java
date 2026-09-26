@@ -6,11 +6,13 @@ import com.panut.hospital_reservation_engine.application.backend.users.recoveryc
 import com.panut.hospital_reservation_engine.application.backend.users.user.query.UserFinder;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
 import com.panut.hospital_reservation_engine.infrastructure.model.UserOneTimeRecoveryCode;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class UserOneTimeRecoveryCodeCreateService {
     private final UserOneTimeRecoveryCodeEntityManager userOneTimeRecoveryCodeEntityManager;
     private final UserOneTimeRecoveryCodeGenerator userOneTimeRecoveryCodeGenerator;
@@ -30,11 +32,16 @@ public class UserOneTimeRecoveryCodeCreateService {
         User user = userFinder.findGenericUser(userId);
         String code = userOneTimeRecoveryCodeGenerator.randomCode();
 
-        return userOneTimeRecoveryCodeEntityManager.save(
+        UserOneTimeRecoveryCode userOneTimeRecoveryCode =
+                userOneTimeRecoveryCodeEntityManager.save(
                 UserOneTimeRecoveryCode.builder()
                         .code(code)
                         .user(user)
                         .build()
         );
+
+        log.info("created user one time recovery code.");
+
+        return userOneTimeRecoveryCode;
     }
 }

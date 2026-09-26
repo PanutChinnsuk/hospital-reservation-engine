@@ -1,5 +1,6 @@
 package com.panut.hospital_reservation_engine.integration.twofactor;
 
+import com.panut.hospital_reservation_engine.TestConfig;
 import com.panut.hospital_reservation_engine.application.backend.users.sessions.twofactors.TwoFactorRequestService;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
 import com.panut.hospital_reservation_engine.infrastructure.exception.BusinessException;
@@ -27,7 +28,7 @@ public class TwoFactorRequestServiceTest implements IntegrationDevTest {
     public void testUsingWrongTwoFactorType() {
         Assertions.assertThrows(BusinessException.class,
                 () -> twoFactorRequestService.requestConfirmVerification(
-                        UUID.randomUUID(), "clientAddress",
+                        UUID.randomUUID(), TestConfig.TEST_USER_CLIENT_ADDRESS,
                         TwoFactorTypeEnum.LOGIN_2FA,
                         "token"
                 ));

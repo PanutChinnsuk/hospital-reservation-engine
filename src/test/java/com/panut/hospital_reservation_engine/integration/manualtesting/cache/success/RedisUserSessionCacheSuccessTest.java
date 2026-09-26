@@ -24,7 +24,8 @@ public class RedisUserSessionCacheSuccessTest implements IntegrationDevTest {
     @Autowired
     private RedisUserSessionCachingService redisUserSessionCachingService;
 
-
+    @Autowired
+    private Sessions sessions;
 
 
 
@@ -33,7 +34,7 @@ public class RedisUserSessionCacheSuccessTest implements IntegrationDevTest {
 
     @BeforeAll
     void setUp() {
-        cachedUserSession = Sessions.getCachedUserSessionTest();
+        cachedUserSession = sessions.getCachedUserSessionTest();
     }
 
     @AfterEach

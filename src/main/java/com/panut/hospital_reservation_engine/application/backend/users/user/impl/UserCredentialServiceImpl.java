@@ -8,6 +8,7 @@ import com.panut.hospital_reservation_engine.application.backend.users.user.quer
 import com.panut.hospital_reservation_engine.application.backend.users.user.validator.UserCredentialValidator;
 import com.panut.hospital_reservation_engine.application.encoder.EncoderService;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
+import com.panut.hospital_reservation_engine.infrastructure.annotation.clarity.OverloadHelper;
 import com.panut.hospital_reservation_engine.infrastructure.aop.anno.UseCurrentUserIdIfProvidedUserIdIsNull;
 import com.panut.hospital_reservation_engine.infrastructure.aop.anno.param.AutofillUserIdIfNull;
 import com.panut.hospital_reservation_engine.infrastructure.exception.BusinessException;
@@ -42,26 +43,43 @@ public class UserCredentialServiceImpl {
 
 
 
-    @UseCurrentUserIdIfProvidedUserIdIsNull
-    public User updatePassword(@AutofillUserIdIfNull UUID userId,
-                               String twoFactorToken,
-                               final PasswordChangeData data) {
+
+    @OverloadHelper
+    private User updatePassword(final UUID userId,
+                                final String twoFactorToken,
+                                final PasswordChangeData data,
+                                final TwoFactorTypeEnum required) {
         User user = userFinder.findForTwoFactor(userId);
 
-        userCredentialValidator.validateNewPasswordMatchedOldPassword(data, user);
 
-
+        if (required == TwoFactorTypeEnum.PASSWORD_CHANGE) userCredentialValidator
+                .validateNewCredentialPassword(data, user);
+        if (required == TwoFactorTypeEnum.RECOVERY_PASSWORD_CHANGE) userCredentialValidator
+                .validateNewRecoveryPassword(data, user);
 
         log.info("User changed password.");
         user.changePassword(encoderService.toHashed(data.getNewPassword()));
 
-
         grantedVerifiedActionService.consumeIfUserHasVerifiedEmail(user,
-                TwoFactorTypeEnum.PASSWORD_CHANGE, twoFactorToken);
-
-
+                required, twoFactorToken);
 
         return user;
+    }
+
+    @UseCurrentUserIdIfProvidedUserIdIsNull
+    public User updateCredentialPassword(@AutofillUserIdIfNull UUID userId,
+                               final String twoFactorToken,
+                               final PasswordChangeData data) {
+      return updatePassword(userId, twoFactorToken, data,
+              TwoFactorTypeEnum.PASSWORD_CHANGE);
+    }
+
+    @UseCurrentUserIdIfProvidedUserIdIsNull
+    public User updateRecoveryPassword(@AutofillUserIdIfNull UUID userId,
+                                         final String twoFactorToken,
+                                         final PasswordChangeData data) {
+        return updatePassword(userId, twoFactorToken, data,
+                TwoFactorTypeEnum.RECOVERY_PASSWORD_CHANGE);
     }
 
 

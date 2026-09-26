@@ -60,18 +60,33 @@ public class TFT_Auth {
     public DataResult changePassword(PasswordChangeData data,
                                                          String twoFactorToken) {
 
-
-
         userCredentialService
-                .updatePassword(null, twoFactorToken, data);
+                .updateCredentialPassword(null, twoFactorToken, data);
 
 
         return DataResult.defaultValue("Changed user password.");
-
-
-
     }
 
+
+    public DataResult changeRevPassword(PasswordChangeData data,
+                                     String twoFactorToken) {
+
+        userCredentialService
+                .updateRecoveryPassword(null, twoFactorToken, data);
+
+
+        return DataResult.defaultValue("Changed user password.");
+    }
+
+
+    public DataResult getRecoveryGrant(TwoFactorVerificationData data,
+                               String userSessionJwt) {
+        GrantedVerifiedAction action = twoFactorVerificationService
+                .verifyAndGrant(data, TwoFactorTypeEnum.RECOVERY_PASSWORD_CHANGE,
+                        userSessionJwt);
+
+        return DataResult.defaultValue("grant action");
+    }
 
     public DataResult getGrant(TwoFactorVerificationData data,
                                String userSessionJwt) {
@@ -79,13 +94,7 @@ public class TFT_Auth {
                 .verifyAndGrant(data, TwoFactorTypeEnum.PASSWORD_CHANGE,
                         userSessionJwt);
 
-
-
-
         return DataResult.defaultValue("grant action");
-
-
-
     }
 
     public DataResult verifyEmail(TwoFactorVerificationData data,

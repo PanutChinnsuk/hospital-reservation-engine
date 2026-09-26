@@ -56,6 +56,17 @@ public class TFT_Controller {
                 HttpStatus.OK);
     }
 
+    @PostMapping("/get-recovery-granted")
+    public ResponseEntity<DataResult> getRecoveryGranted(@Valid @RequestBody TwoFactorData data,
+                                                 HttpServletRequest sr) {
+
+        return new ResponseEntity<>(
+                tftAuth.getRecoveryGrant(TwoFactorVerificationData
+                                .toData(data, sr),
+                        JwtTokenHeader.getValidUserAccessIdentifier(sr)),
+                HttpStatus.OK);
+    }
+
     @PostMapping("/change-password")
     public ResponseEntity<DataResult> changePassword(@Valid @RequestBody PasswordChangeData data,
                                                      HttpServletRequest request) {
@@ -64,6 +75,17 @@ public class TFT_Controller {
                 JwtTokenHeader.getValidTwoFactorSessionIdentifier(request));
 
         return new ResponseEntity<>(DataResult.defaultValue("Changed password."),
+                HttpStatus.OK);
+    }
+
+    @PostMapping("/change-recovery-password")
+    public ResponseEntity<DataResult> changeRecoveryPassword(@Valid @RequestBody PasswordChangeData data,
+                                                     HttpServletRequest request) {
+
+        tftAuth.changeRevPassword(data,
+                JwtTokenHeader.getValidTwoFactorSessionIdentifier(request));
+
+        return new ResponseEntity<>(DataResult.defaultValue("Changed rev password."),
                 HttpStatus.OK);
     }
 

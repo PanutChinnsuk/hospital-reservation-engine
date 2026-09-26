@@ -58,7 +58,7 @@ public class UserOneTimeRecoveryCodeServiceImpl implements UserOneTimeRecoveryCo
 
     @Override
     @UseCurrentUserIdIfProvidedUserIdIsNull
-    public void consume(@AutofillUserIdIfNull UUID userId,
+    public UserOneTimeRecoveryCode consume(@AutofillUserIdIfNull UUID userId,
                         final UserOneTimeRecoveryCodeData data) {
         User user = userFinder.findGenericUser(userId);
 
@@ -69,5 +69,7 @@ public class UserOneTimeRecoveryCodeServiceImpl implements UserOneTimeRecoveryCo
                 code);
 
         code.revoked();
+
+        return code;
     }
 }

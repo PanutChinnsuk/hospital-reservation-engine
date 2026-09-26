@@ -47,11 +47,6 @@ public class TwoFactorVerificationServiceTest implements IntegrationDevTest {
     @Autowired
     private JwtClaims jwtClaims;
 
-    @Autowired
-    private UserCreateService userCreateService;
-
-    @Autowired
-    private UserEmailCreateService userEmailCreateService;
 
     @MockitoSpyBean
     private TwoFactorCodeGenerator twoFactorCodeGenerator;
@@ -65,14 +60,8 @@ public class TwoFactorVerificationServiceTest implements IntegrationDevTest {
         A_userSessionJwtToken = jwtTokens.getUserAccessJwtTokenTest();
         B_userSessionJwtToken = jwtTokens.getUserAccessJwtTokenTest();
 
-        UserEmail userEmail = userEmailCreateService.createUserEmail("email25252@gmail.com");
-        UserRegistrationData data = new UserRegistrationData();
-        data.setUsername("username");
-        data.setPassword("password");
-        data.setRecoveryPassword("password");
 
-        user = userCreateService.createUser(
-                data, userEmail);
+        user = TestConfig.TEST_USER.get();
     }
 
 
@@ -94,7 +83,7 @@ public class TwoFactorVerificationServiceTest implements IntegrationDevTest {
 
 
         String twoFactorToken = twoFactorRequestService.requestTwoFactorSession(user,
-                        "clientAddress",
+                        TestConfig.TEST_USER_CLIENT_ADDRESS,
                         TwoFactorTypeEnum.EMAIL_VERIFICATION, individualKey)
                 .get(TestConfig.TWO_FACTOR_TOKEN_MAP_KEY);
 
@@ -104,7 +93,7 @@ public class TwoFactorVerificationServiceTest implements IntegrationDevTest {
 
 
         TwoFactorVerificationData data = new TwoFactorVerificationData(twoFactorToken,
-                "clientAddress", capturedCode.get());
+                TestConfig.TEST_USER_CLIENT_ADDRESS, capturedCode.get());
         TwoFactorSession session = twoFactorVerificationService
                 .verifyFromRequest(data, TwoFactorTypeEnum.EMAIL_VERIFICATION,
                 currentUserSessionJwtToken);
