@@ -40,7 +40,7 @@ public class UserOneTimeRecoveryCodeCreateService {
                         .build()
         );
 
-        log.info("created user one time recovery code.");
+        log.info("Created user one time recovery code.");
 
         return userOneTimeRecoveryCode;
     }

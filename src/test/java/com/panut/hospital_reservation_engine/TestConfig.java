@@ -14,20 +14,24 @@ public class TestConfig {
     @Autowired
     private FixtureSetup fixtureSetup;
 
+    public static final String FAKE_USERNAME = "fakeUsername";
+    public static final String FAKE_USER_EMAIL = "fakeEmail2521036@gmail.com";
+    public static final String FAKE_USER_PASSWORD = "password";
+    public static final String FAKE_USER_RECOVERY_PASSWORD = "password";
 
-    //NON PERSISTED USER DATA
+
+
+
+    public static AtomicReference<UUID> TEST_USER_ID = new AtomicReference<>();
+    public static AtomicReference<User> TEST_USER = new AtomicReference<>();
     public static final String TEST_USERNAME = "user1";
+    public static final String TEST_USER_PASSWORD = "admin";
+    public static final String TEST_USER_RECOVERY_PASSWORD = "admin";
     public static final String TEST_USER_NEW_PASSWORD = "admin2";
     public static final String TEST_USER_EMAIL = "email25252@gmail.com";
     public static final String TEST_USER_CLIENT_ADDRESS = "clientAddress";
     public static final String TWO_FACTOR_TOKEN_MAP_KEY = "twoFactorToken";
 
-
-    public static AtomicReference<UUID> TEST_USER_ID = new AtomicReference<>();
-    public static AtomicReference<User> TEST_USER = new AtomicReference<>();
-
-    public static final String TEST_USER_PASSWORD = "admin";
-    public static final String TEST_USER_RECOVERY_PASSWORD = "admin";
 
     public static void setTestConfig(User user) {
         TEST_USER_ID.set(user.getUserId());
