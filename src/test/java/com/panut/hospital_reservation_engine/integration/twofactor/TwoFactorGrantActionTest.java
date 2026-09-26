@@ -34,6 +34,9 @@ public class TwoFactorGrantActionTest implements IntegrationDevTest {
     @Autowired
     private JwtTokens jwtTokens;
 
+    @Autowired
+    private TestConfig testConfig;
+
     @MockitoSpyBean
     private TwoFactorCodeGenerator twoFactorCodeGenerator;
 
@@ -42,7 +45,7 @@ public class TwoFactorGrantActionTest implements IntegrationDevTest {
         TwoFactorTypeEnum twoFactorTypeEnum = TwoFactorTypeEnum.PASSWORD_CHANGE;
 
         String userSessionJwt = jwtTokens.getUserAccessJwtTokenTest();
-        UUID userId = TestConfig.TEST_USER_ID;
+        UUID userId = testConfig.getTestUserId();
 
         AtomicReference<String> savedCode = new AtomicReference<>();
 
@@ -54,7 +57,7 @@ public class TwoFactorGrantActionTest implements IntegrationDevTest {
 
 
         String twoFactorToken = twoFactorRequestService
-                .requestConfirmVerification(userId, "clientAddress",
+                .requestConfirmVerification(userId, TestConfig.TEST_USER_CLIENT_ADDRESS,
                         twoFactorTypeEnum, userSessionJwt).get(
                                 TestConfig.TWO_FACTOR_TOKEN_MAP_KEY
                 );
@@ -64,7 +67,7 @@ public class TwoFactorGrantActionTest implements IntegrationDevTest {
         TwoFactorVerificationData data = new TwoFactorVerificationData();
         data.setTwoFactorToken(twoFactorToken);
         data.setCode(savedCode.get());
-        data.setClientAddress("clientAddress");
+        data.setClientAddress(TestConfig.TEST_USER_CLIENT_ADDRESS);
 
         GrantedVerifiedAction action = twoFactorVerificationService
                 .verifyAndGrant(data, twoFactorTypeEnum, userSessionJwt);

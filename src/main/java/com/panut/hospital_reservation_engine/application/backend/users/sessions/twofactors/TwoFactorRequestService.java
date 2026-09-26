@@ -80,6 +80,9 @@ public class TwoFactorRequestService {
             case LOGIN_2FA -> "YOUR LOGIN 2-STEP VERIFICATION CODE: ";
             case PASSWORD_CHANGE -> "YOUR PASSWORD CHANGE 2-STEP VERIFICATION CODE: ";
             case EMAIL_VERIFICATION -> "YOUR EMAIL VERIFICATION CODE: ";
+            case RECOVERY_PASSWORD_CHANGE ->
+                    "YOUR RECOVERY PASSWORD CHANGE 2-STEP VERIFICATION CODE: ";
+            default -> "VERIFICATION CODE: ";
         };
 
         return msg + code;

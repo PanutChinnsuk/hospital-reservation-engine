@@ -1,6 +1,7 @@
 package com.panut.hospital_reservation_engine.integration.auth;
 
 
+import com.panut.hospital_reservation_engine.TestConfig;
 import com.panut.hospital_reservation_engine.api.data.users.registration.UserRegistrationData;
 import com.panut.hospital_reservation_engine.application.backend.authentication.service.UserRegistrationService;
 import com.panut.hospital_reservation_engine.infrastructure.exception.BusinessException;
@@ -23,7 +24,7 @@ public class RegistrationTest implements IntegrationDevTest {
 
         Assertions.assertThrows(BusinessException.class,
                 () -> userRegistrationService.register(data,
-                        "clientAddress"));
+                        TestConfig.TEST_USER_CLIENT_ADDRESS));
 
     }
 }

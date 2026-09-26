@@ -56,7 +56,8 @@ public class UserPasswordChangeTest implements IntegrationDevTest {
     @Autowired
     private GrantedVerifiedActionRepository grantedVerifiedActionRepository;
 
-
+    @Autowired
+    private TestConfig testConfig;
 
 
 
@@ -97,7 +98,7 @@ public class UserPasswordChangeTest implements IntegrationDevTest {
 
         String userAccessJwt = jwtTokens.getUserAccessJwtTokenTest();
         String tft = twoFactorRequestService.requestConfirmVerification(userId,
-                "clientAddress",
+                TestConfig.TEST_USER_CLIENT_ADDRESS,
                 twoFactorTypeEnum,
                 userAccessJwt).get(TestConfig.TWO_FACTOR_TOKEN_MAP_KEY);
 
@@ -123,7 +124,7 @@ public class UserPasswordChangeTest implements IntegrationDevTest {
     @Test
     @Order(1)
     public void changeUserPasswordWithUnverifiedEmail() {
-        UUID userId = TestConfig.TEST_USER_ID;
+        UUID userId = testConfig.getTestUserId();
         persistingUsers.unverifiedUserEmail(userId);
         test(userId, TestConfig.TEST_USER_NEW_PASSWORD);
     }
@@ -131,7 +132,7 @@ public class UserPasswordChangeTest implements IntegrationDevTest {
     @Test
     @Order(2)
     public void changeUserPasswordWithVerifiedEmail() {
-        UUID userId = TestConfig.TEST_USER_ID;
+        UUID userId = testConfig.getTestUserId();
         persistingUsers.verifiedUserEmail(userId);
 
 

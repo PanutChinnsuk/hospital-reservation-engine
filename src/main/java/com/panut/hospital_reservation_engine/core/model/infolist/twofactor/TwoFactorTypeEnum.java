@@ -5,6 +5,7 @@ import java.util.EnumSet;
 public enum TwoFactorTypeEnum {
     LOGIN_2FA,
     EMAIL_VERIFICATION,
+    RECOVERY_PASSWORD_CHANGE,
     PASSWORD_CHANGE;
 
 
@@ -14,6 +15,7 @@ public enum TwoFactorTypeEnum {
             case LOGIN_2FA -> "LOGIN TWO-STEP VERIFICATION";
             case EMAIL_VERIFICATION -> "EMAIL VERIFICATION";
             case PASSWORD_CHANGE -> "PASSWORD CHANGE";
+            case RECOVERY_PASSWORD_CHANGE -> "RECOVERY PASSWORD CHANGE";
         };
     }
 

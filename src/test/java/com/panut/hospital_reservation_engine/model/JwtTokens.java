@@ -10,7 +10,11 @@ public class JwtTokens {
     @Autowired
     private JwtTokenBuilder jwtTokenBuilder;
 
+    @Autowired
+    private Sessions sessions;
+
+
     public String getUserAccessJwtTokenTest() {
-        return jwtTokenBuilder.generateAuthToken(Sessions.getUserSessionTest());
+        return jwtTokenBuilder.generateAuthToken(sessions.getUserSessionTest());
     }
 }

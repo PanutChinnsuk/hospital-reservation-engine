@@ -1,5 +1,6 @@
 package com.panut.hospital_reservation_engine.model;
 
+import com.panut.hospital_reservation_engine.TestConfig;
 import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
 import com.panut.hospital_reservation_engine.core.model.statuslist.user.UserStatusEnum;
 import com.panut.hospital_reservation_engine.infrastructure.model.TwoFactorCode;
@@ -8,34 +9,36 @@ import com.panut.hospital_reservation_engine.infrastructure.model.sharedmodel.Tw
 import com.panut.hospital_reservation_engine.infrastructure.model.sharedmodel.UserSession;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.modelcache.CachedUser;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.modelcache.CachedUserSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
+@Component
 public class Sessions {
+    @Autowired
+    private TestConfig testConfig;
 
-
-    public static CachedUserSession getCachedUserSessionTest() {
-        CachedUser cachedUser = new CachedUser(UUID.randomUUID(),
-                UserStatusEnum.ACTIVE,
-                List.of("ADMIN"));
+    public CachedUserSession getCachedUserSessionTest() {
+        CachedUser cachedUser = testConfig.getTestUser().toCachedUser();
 
         CachedUserSession cachedUserSession = new CachedUserSession(
                 0L, UUID.randomUUID(), cachedUser, LocalDateTime.now().plus(
                 15, ChronoUnit.MINUTES
-        ), false, "address"
+        ), false, TestConfig.TEST_USER_CLIENT_ADDRESS
         );
 
 
         return cachedUserSession;
     }
 
-    public static UserSession getUserSessionTest() {
+    public UserSession getUserSessionTest() {
         UserSession userSession = UserSession.builder()
-                .user(Users.getTestUser())
-                .clientAddress("clientAddress")
+                .user(testConfig.getTestUser())
+                .clientAddress(TestConfig.TEST_USER_CLIENT_ADDRESS)
                 .expiresAt(LocalDateTime.now().plus(15, ChronoUnit.MINUTES))
                 .build();
 
@@ -43,7 +46,7 @@ public class Sessions {
         return userSession;
     }
 
-    public static TwoFactorCode getTwoFactorCodeTest(String code,
+    public TwoFactorCode getTwoFactorCodeTest(String code,
                                                      TwoFactorTypeEnum twoFactorTypeEnum) {
         return TwoFactorCode.builder()
                 .code(code)
@@ -52,7 +55,7 @@ public class Sessions {
     }
 
 
-    public static TwoFactorSession getTwoFactorSessionTest(User user,
+    public TwoFactorSession getTwoFactorSessionTest(User user,
                                                            TwoFactorTypeEnum twoFactorTypeEnum,
                                                            UUID userSessionIndividualKey) {
 
@@ -61,7 +64,7 @@ public class Sessions {
                 .user(user)
                 .twoFactorCode(getTwoFactorCodeTest("code", twoFactorTypeEnum))
                 .userSessionJwtIndividualKey(userSessionIndividualKey)
-                .clientAddress("clientAddress")
+                .clientAddress(TestConfig.TEST_USER_CLIENT_ADDRESS)
                 .expiresAt(LocalDateTime.now().plus(15, ChronoUnit.MINUTES))
                 .build();
 

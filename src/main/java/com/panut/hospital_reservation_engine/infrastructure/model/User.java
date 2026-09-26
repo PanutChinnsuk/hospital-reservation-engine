@@ -1,6 +1,7 @@
 package com.panut.hospital_reservation_engine.infrastructure.model;
 
 import com.panut.hospital_reservation_engine.core.model.statuslist.user.UserStatusEnum;
+import com.panut.hospital_reservation_engine.infrastructure.exception.Forbidden;
 import com.panut.hospital_reservation_engine.infrastructure.model.user.UserModel;
 import com.panut.hospital_reservation_engine.infrastructure.security.cache.redis.modelcache.CachedUser;
 import jakarta.persistence.*;
@@ -109,6 +110,8 @@ public class User implements UserModel {
             throw new IllegalStateException("Cannot use commited user from db in testing" +
                     " session.");
         }
+
+
         this.userId = randomUUID;
         this.userRoles = Collections.emptySet();
         this.version = 0L;

@@ -2,6 +2,8 @@ package com.panut.hospital_reservation_engine.application.backend.users.user.val
 
 import com.panut.hospital_reservation_engine.api.data.users.credentials.PasswordChangeData;
 import com.panut.hospital_reservation_engine.application.encoder.EncoderService;
+import com.panut.hospital_reservation_engine.core.model.infolist.twofactor.TwoFactorTypeEnum;
+import com.panut.hospital_reservation_engine.infrastructure.annotation.clarity.OverloadHelper;
 import com.panut.hospital_reservation_engine.infrastructure.exception.BusinessException;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
 import org.springframework.stereotype.Component;
@@ -14,9 +16,9 @@ public class UserCredentialValidator {
         this.encoderService = encoderService;
     }
 
-
-    public void validateNewPasswordMatchedOldPassword(final PasswordChangeData data,
-                                                      final User user) {
+    @OverloadHelper
+    private void validate(final PasswordChangeData data,
+                          final String oldPasswordHash) {
         if (!data.confirmedOldPasswordMatched()) {
             throw new BusinessException("Confirmed old password not matched old password.");
         }
@@ -27,9 +29,19 @@ public class UserCredentialValidator {
 
         if (!encoderService.isRawEqualHashed(
                 data.getOldPassword(),
-                user.getPasswordHash()
+                oldPasswordHash
         )) {
             throw new BusinessException("Incorrect old password.");
         }
+    }
+
+    public void validateNewCredentialPassword(final PasswordChangeData data,
+                                                      final User user) {
+        validate(data, user.getPasswordHash());
      }
+
+    public void validateNewRecoveryPassword(final PasswordChangeData data,
+                                                      final User user) {
+        validate(data, user.getRecoveryPasswordHash());
+    }
 }

@@ -7,7 +7,7 @@ import com.panut.hospital_reservation_engine.infrastructure.model.UserOneTimeRec
 import java.util.UUID;
 
 public interface UserOneTimeRecoveryCodeService {
-    void consume(@AutofillUserIdIfNull UUID userId,
+    UserOneTimeRecoveryCode consume(@AutofillUserIdIfNull UUID userId,
             final UserOneTimeRecoveryCodeData data);
 
     UserOneTimeRecoveryCode createCode(@AutofillUserIdIfNull UUID userId);
