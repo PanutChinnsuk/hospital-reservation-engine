@@ -111,7 +111,7 @@ public class UserPasswordChangeTest implements IntegrationDevTest {
         data.setConfirmedOldPassword(confirmedOldPassword);
         data.setNewPassword(newPassword);
 
-        User after = userCredentialService.updatePassword(userId,
+        User after = userCredentialService.updateCredentialPassword(userId,
                 tft, data);
 
         Assertions.assertTrue(
