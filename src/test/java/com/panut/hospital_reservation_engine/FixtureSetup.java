@@ -30,7 +30,7 @@ public class FixtureSetup {
 
 
     public void set() {
-        User user = userRepository.findByUsername(TestConfig.TEST_USERNAME)
+        User user = userRepository.findByUsernameForAuthentication(TestConfig.TEST_USERNAME)
                 .orElse(null);
 
         if (user != null) {

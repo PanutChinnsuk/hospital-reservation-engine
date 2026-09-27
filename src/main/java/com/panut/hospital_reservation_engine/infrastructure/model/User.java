@@ -119,7 +119,12 @@ public class User implements UserModel {
 
 
     public boolean isEmailVerified() {
-        return this.userEmail.getVerified();
+        UserEmail thisUserEmail = this.userEmail;
+        String email = thisUserEmail.getEmail();
+
+        if (email == null || email.isBlank()) return false;
+
+        return thisUserEmail.getVerified();
     }
 
 

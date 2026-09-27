@@ -15,8 +15,8 @@ public class UserFinder {
         this.userRepository = userRepository;
     }
 
-    public User findByUsername(final String username) {
-        return userRepository.findByUsername(username)
+    public User findByUsernameForAuthentication(final String username) {
+        return userRepository.findByUsernameForAuthentication(username)
                 .orElseThrow(() -> new NotFound("User not found by username."));
     }
 
@@ -35,6 +35,11 @@ public class UserFinder {
     public User findGenericUser(final UUID userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new NotFound("User not found by id for generic purpose."));
+    }
+
+    public User findGenericUser(final String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new NotFound("User not found by username for generic purpose."));
     }
 
 

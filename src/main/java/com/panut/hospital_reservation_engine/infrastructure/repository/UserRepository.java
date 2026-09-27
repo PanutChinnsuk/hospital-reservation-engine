@@ -17,11 +17,16 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @EntityGraph(attributePaths = {"userRoles", "userRoles.userRoleType",
-    "userEmail"})
+
+    @Query("SELECT u FROM User u" +
+            " LEFT JOIN FETCH u.userRoles ur" +
+            " LEFT JOIN FETCH ur.userRoleType" +
+            " LEFT JOIN FETCH u.userEmail" +
+            " WHERE u.username = :username")
+    Optional<User> findByUsernameForAuthentication(String username);
+
+
     Optional<User> findByUsername(String username);
-
-
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(value = "SELECT u FROM User u WHERE u.userId = :userId")
