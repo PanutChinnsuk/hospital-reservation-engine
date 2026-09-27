@@ -7,10 +7,7 @@ import com.panut.hospital_reservation_engine.application.encoder.EncoderService;
 import com.panut.hospital_reservation_engine.infrastructure.aop.anno.UseCurrentUserIdIfProvidedUserIdIsNull;
 import com.panut.hospital_reservation_engine.infrastructure.model.User;
 import com.panut.hospital_reservation_engine.infrastructure.model.UserEmail;
-import com.panut.hospital_reservation_engine.infrastructure.repository.UserEmailRepository;
-import com.panut.hospital_reservation_engine.infrastructure.repository.UserRepository;
-import com.panut.hospital_reservation_engine.infrastructure.repository.UserRoleRepository;
-import com.panut.hospital_reservation_engine.infrastructure.repository.UserRoleTypeRepository;
+import com.panut.hospital_reservation_engine.infrastructure.repository.*;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.JwtTokenBuilder;
 import com.panut.hospital_reservation_engine.infrastructure.security.jwt.property.SecretKeyProperty;
 import io.jsonwebtoken.Claims;
@@ -48,6 +45,7 @@ public class ManualTest implements CommandLineRunner {
     private final JwtTokenBuilder jwtTokenBuilder;
     private final UserEmailRepository userEmailRepository;
     private final ProxyTestClass proxyTestClass;
+    private final HospitalRepository hospitalRepository;
 
 
     public ManualTest(SecretKeyProperty secretKeyProperty,
@@ -63,7 +61,8 @@ public class ManualTest implements CommandLineRunner {
                       SecureRandom secureRandom,
                       JwtTokenBuilder jwtTokenBuilder,
                       UserEmailRepository userEmailRepository,
-                      ProxyTestClass proxyTestClass) {
+                      ProxyTestClass proxyTestClass,
+                      HospitalRepository hospitalRepository) {
         this.secretKeyProperty = secretKeyProperty;
         this.userRepository = userRepository;
         this.userRoleRepository = userRoleRepository;
@@ -77,6 +76,7 @@ public class ManualTest implements CommandLineRunner {
         this.jwtTokenBuilder = jwtTokenBuilder;
         this.userEmailRepository = userEmailRepository;
         this.proxyTestClass = proxyTestClass;
+        this.hospitalRepository = hospitalRepository;
 
     }
 

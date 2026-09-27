@@ -16,6 +16,11 @@ public class UserRegistrationValidator {
         this.userEmailRepository = userEmailRepository;
     }
 
+    public void validateEmail(final String email) {
+        if (userEmailRepository.existsByEmail(email)) {
+            throw new BusinessException("Email already exist.");
+        }
+    }
 
     public void validateUsernameAndEmail(final UserRegistrationData data) {
         String username = data.getUsername();
@@ -24,9 +29,7 @@ public class UserRegistrationValidator {
         if (userRepository.existsByUsername(username)) {
             throw new BusinessException("Username already exist.");
         }
-        if (userEmailRepository.existsByEmail(email)) {
-            throw new BusinessException("Email already exist.");
-        }
+        validateEmail(email);
 
     }
 }

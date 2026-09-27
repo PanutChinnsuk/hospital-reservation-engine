@@ -1,4 +1,4 @@
-package com.panut.hospital_reservation_engine.infrastructure.model;
+package com.panut.hospital_reservation_engine.infrastructure.model.hospital;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -11,7 +11,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "hospitals")
 @Getter
-public class Hospital {
+public class Hospital implements HospitalData{
     @Version
     @Column(name = "version", nullable = false)
     private Long version;

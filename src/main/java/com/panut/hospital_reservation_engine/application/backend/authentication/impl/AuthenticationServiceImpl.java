@@ -72,7 +72,7 @@ public class AuthenticationServiceImpl {
         String username = data.getUsername();
         String password = data.getPassword();
 
-        User user = userFinder.findByUsername(username);
+        User user = userFinder.findByUsernameForAuthentication(username);
         boolean isPasswordMatched = encoderService.isRawEqualHashed(
                 password,
                 user.getPasswordHash()

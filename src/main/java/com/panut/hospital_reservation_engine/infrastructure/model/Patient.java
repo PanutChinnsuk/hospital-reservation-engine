@@ -2,6 +2,7 @@ package com.panut.hospital_reservation_engine.infrastructure.model;
 
 import com.panut.hospital_reservation_engine.core.model.infolist.common.BloodTypeEnum;
 import com.panut.hospital_reservation_engine.core.model.infolist.common.GenderEnum;
+import com.panut.hospital_reservation_engine.infrastructure.model.hospital.Hospital;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -29,9 +30,9 @@ public class Patient {
     @Column(name = "patient_id", updatable = false, columnDefinition = "BINARY(16)")
     private UUID patientId;
 
-    @NotNull
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false, updatable = false, unique = true)
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", unique = true)
     private User user;
 
     @NotNull
@@ -101,4 +102,7 @@ public class Patient {
     }
 
 
+    public void updateUser(User user) {
+        this.user = user;
+    }
 }

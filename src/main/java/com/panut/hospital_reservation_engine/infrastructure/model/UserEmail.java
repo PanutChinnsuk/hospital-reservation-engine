@@ -24,10 +24,10 @@ public class UserEmail {
     @Column(name = "user_email_id", updatable = false, columnDefinition = "BINARY(16)")
     private UUID userEmailId;
 
-    @NotBlank
+
     @Email
-    @Length(min = 8, max = 255)
-    @Column(name = "email", nullable = false, unique = true)
+    @Length(min = 8, max = 245)
+    @Column(name = "email", unique = true)
     private String email;
 
     @NotNull

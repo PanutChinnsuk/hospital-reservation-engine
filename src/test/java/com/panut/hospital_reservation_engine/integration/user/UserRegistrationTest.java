@@ -42,7 +42,7 @@ public class UserRegistrationTest implements IntegrationDevTest {
 
         userRegistrationService.register(data,
                 TestConfig.TEST_USER_CLIENT_ADDRESS);
-        User user = userFinder.findByUsername(username);
+        User user = userFinder.findByUsernameForAuthentication(username);
 
 
 

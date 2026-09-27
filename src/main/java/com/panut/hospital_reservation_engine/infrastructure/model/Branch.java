@@ -1,5 +1,6 @@
 package com.panut.hospital_reservation_engine.infrastructure.model;
 
+import com.panut.hospital_reservation_engine.infrastructure.model.hospital.Hospital;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
