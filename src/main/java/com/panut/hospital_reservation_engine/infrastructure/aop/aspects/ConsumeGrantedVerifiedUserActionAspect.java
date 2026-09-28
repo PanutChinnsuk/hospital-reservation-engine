@@ -35,8 +35,8 @@ public class ConsumeGrantedVerifiedUserActionAspect {
     private RequiredParameters getRequiredParameters(ProceedingJoinPoint jp) {
         Object[] params = jp.getArgs();
 
-        MethodSignature methodSignature = (MethodSignature) jp.getSignature();
-        Method method = methodSignature.getMethod();
+
+        Method method = AspectParamGetter.getMethod(jp);
         Parameter[] parameters = method.getParameters();
 
         UUID currentUserId = null;

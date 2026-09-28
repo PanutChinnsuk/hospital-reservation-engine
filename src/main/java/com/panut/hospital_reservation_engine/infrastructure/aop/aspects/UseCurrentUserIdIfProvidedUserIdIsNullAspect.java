@@ -24,9 +24,8 @@ public class UseCurrentUserIdIfProvidedUserIdIsNullAspect {
     public Object autoFill(ProceedingJoinPoint proceedingJoinPoint,
                            UseCurrentUserIdIfProvidedUserIdIsNull anno) throws Throwable {
         Object[] params = proceedingJoinPoint.getArgs();
-        MethodSignature sig = (MethodSignature)
-                proceedingJoinPoint.getSignature();
-        Parameter[] parameters = sig.getMethod().getParameters();
+
+        Parameter[] parameters = AspectParamGetter.getParameters(proceedingJoinPoint);
 
 
         int firstParameterIndex = 0;

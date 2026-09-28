@@ -47,4 +47,13 @@ public final class CurrentUser {
                 ? getCurrentUser().getUserId()
                 : userId;
     }
+
+
+    public static UUID getCurrentUserIdNullable() {
+        if (isNotAuthenticated()) return null;
+
+        return getCurrentUserId(null);
+    }
+
+
 }
