@@ -27,7 +27,7 @@ public class AuditLog {
     @NotBlank
     @Length(max = 95)
     @Column(name = "user_id", nullable = false, updatable = false)
-    private String userId;
+    private String userId = "Undefined";
 
     @NotBlank
     @Length(max = 95)
@@ -42,7 +42,7 @@ public class AuditLog {
     @NotBlank
     @Length(max = 240)
     @Column(name = "entity_id", nullable = false, updatable = false)
-    private String entityId;
+    private String entityId = "Undefined";
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -57,10 +57,10 @@ public class AuditLog {
                     String action,
                     String entityName,
                     String entityId) {
-        this.userId = userId;
+        this.userId = userId == null ? this.userId : userId;
         this.action = action;
         this.entityName = entityName;
-        this.entityId = entityId;
+        this.entityId = entityId == null ? this.entityId : entityId;
     }
 
     @PreUpdate
